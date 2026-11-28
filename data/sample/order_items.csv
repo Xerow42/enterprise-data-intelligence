@@ -1,0 +1,4 @@
+order_id,line_number,product_id,quantity,unit_price_eur,line_discount_eur
+ORD-001,1,P01,2,20.00,5.00
+ORD-001,2,P02,1,15.00,0.00
+ORD-002,1,P03,3,10.00,0.00
