@@ -1,0 +1,2 @@
+return_id,order_id,line_number,return_date,returned_qty
+R01,ORD-001,1,2026-02-02,1

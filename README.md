@@ -78,8 +78,14 @@ Open http://127.0.0.1:8000/ for the monthly dashboard or /docs for the interacti
 | Endpoint | Output |
 | --- | --- |
 | GET /health | Latest publication time, batch ID and pipeline version |
-| GET /kpis | Sorted month rows with decimal euro strings |
+| GET /kpis (optional month=YYYY-MM) | Sorted month rows with decimal euro strings |
 | GET /reports/search?q=réserve | Ranked matching sections with links to the original report snapshot |
 | POST /chat | Send a JSON object with a question field; receive a quotation and citations or an abstention |
 
-The sample catalog covers 13 approved formulations. Search ranks report sections by distinct shared keywords. The default assistant uses reviewed answers. An optional local Ollama server with an installed chat model can handle other formulations: set NORTHSTAR_OLLAMA_MODEL to that model's exact name before starting the API. It sees at most four retrieved passages. The API accepts a quotation only if it appears verbatim in the selected passage. A quotation can still be irrelevant; check its context. A model outage or invalid response causes abstention. The model protocol has an automated mock test; a live model still needs a separate evaluation. All model traffic stays on loopback.
+The sample catalog covers 13 approved formulations. Search ranks report sections by distinct shared keywords. The default assistant uses reviewed answers. An optional local Ollama server with an installed chat model can handle other formulations: set NORTHSTAR_OLLAMA_MODEL to that model's exact name before starting the API. It sees at most four retrieved passages. The API accepts a quotation only if it appears verbatim in the selected passage. A quotation can still be irrelevant; check its context. A model outage or invalid response causes abstention. A live local evaluation with Qwen2.5 1.5B is recorded in [the evaluation notes](docs/document_evaluation.md). All model traffic stays on loopback.
+
+## Power BI and cloud demonstration
+
+Open the [editable Power BI project](powerbi/Northstar.pbip) in Power BI Desktop. Four pages cover sales, regional and product performance, inventory and returns, and publication quality. The [reporting guide](docs/retail_reporting.md) explains the star schema, measures, sample checks and refresh steps. The [cloud guide](cloud/README.md) documents the S3 raw upload and Azure Spark job, including the distinction between local checks and live provider evidence.
+
+The first independent 20-question run with the local language model scored 19/20. See the [test method and failure analysis](docs/document_evaluation.md). A [weekly refresh workflow](.github/workflows/sample-refresh.yml) is opt-in. The reporting guide also includes a date-held-out synthetic demand forecasting exercise.

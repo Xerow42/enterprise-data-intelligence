@@ -28,14 +28,18 @@ def latest(warehouse):
             manifest = json.loads(path.read_text(encoding="utf-8"))
             if manifest["batch_id"] != path.parent.name:
                 raise HTTPException(503, "Inconsistent batch manifest")
-            candidates.append((datetime.fromisoformat(manifest["ingested_at_utc"]), path, manifest))
+            candidates.append(
+                (datetime.fromisoformat(manifest["ingested_at_utc"]), path, manifest)
+            )
     if not candidates:
         raise HTTPException(503, "Publish a batch with python -m src.pipeline")
     _, path, manifest = max(candidates)
     return path.parent, manifest
 
 
-STOP = set("a au aux ce ces dans de des du en et est il la le les l d un une que quel quelle qui pour par se sur comment qu fait faire".split())
+STOP = set(
+    "a au aux ce ces dans de des du en et est il la le les l d un une que quel quelle qui pour par se sur comment qu fait faire".split()
+)
 
 
 def terms(text):
@@ -60,23 +64,49 @@ def create_app(warehouse, frontend):
     @app.get("/health")
     def health():
         _, manifest = latest(warehouse)
-        return {k: manifest[k] for k in ("batch_id", "ingested_at_utc", "pipeline_version")}
+        return {
+            k: manifest[k] for k in ("batch_id", "ingested_at_utc", "pipeline_version")
+        }
 
     @app.get("/kpis")
-    def kpis():
+    def kpis(
+        month: str | None = Query(
+            default=None, pattern=r"^[1-9][0-9]{3}-(0[1-9]|1[0-2])$"
+        ),
+    ):
         batch, manifest = latest(warehouse)
-        rows = pq.read_table(batch / "gold/monthly_sales.parquet").to_pylist()
-        return {"batch_id": batch.name, "ingested_at_utc": manifest["ingested_at_utc"], "months": [
-            {k: str(v) if isinstance(v, (Decimal, date)) else v for k, v in row.items()}
-            for row in sorted(rows, key=lambda r: r["order_month"])]}
+        filters = (
+            [("order_month", "=", date.fromisoformat(month + "-01"))] if month else None
+        )
+        rows = pq.read_table(
+            batch / "gold/monthly_sales.parquet", filters=filters
+        ).to_pylist()
+        return {
+            "batch_id": batch.name,
+            "ingested_at_utc": manifest["ingested_at_utc"],
+            "months": [
+                {
+                    k: str(v) if isinstance(v, (Decimal, date)) else v
+                    for k, v in row.items()
+                }
+                for row in sorted(rows, key=lambda r: r["order_month"])
+            ],
+        }
 
     @app.get("/reports/search")
     def search(q: str = Query(min_length=1, max_length=500)):
-        batch, manifest = latest(warehouse)
-        return {"results": [
-            {"document": doc, "section": section, "text": body,
-             "url": f"/reports/{batch.name}/{doc}"}
-            for _, doc, section, body in passages(batch / "bronze/reports", q)[:8]]}
+        batch, _manifest = latest(warehouse)
+        return {
+            "results": [
+                {
+                    "document": doc,
+                    "section": section,
+                    "text": body,
+                    "url": f"/reports/{batch.name}/{doc}",
+                }
+                for _, doc, section, body in passages(batch / "bronze/reports", q)[:8]
+            ]
+        }
 
     @app.get("/reports/{batch_id}/{document}", response_class=PlainTextResponse)
     def report(batch_id: str, document: str):
@@ -90,7 +120,7 @@ def create_app(warehouse, frontend):
 
     @app.post("/chat")
     def chat(request: Question):
-        batch, manifest = latest(warehouse)
+        batch, _manifest = latest(warehouse)
         reports = batch / "bronze/reports"
         result = answer(reports, request.question, passages)
         for citation in result["citations"]:
@@ -102,5 +132,7 @@ def create_app(warehouse, frontend):
     return app
 
 
-app = create_app(os.environ.get("NORTHSTAR_WAREHOUSE", "warehouse"),
-                 Path(__file__).resolve().parents[1] / "frontend/dist")
+app = create_app(
+    os.environ.get("NORTHSTAR_WAREHOUSE", "warehouse"),
+    Path(__file__).resolve().parents[1] / "frontend/dist",
+)

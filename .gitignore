@@ -228,3 +228,5 @@ __marimo__/
 /artifacts/
 /frontend/node_modules/
 /frontend/dist/
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
