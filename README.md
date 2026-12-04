@@ -89,3 +89,5 @@ The sample catalog covers 13 approved formulations. Search ranks report sections
 Open the [editable Power BI project](powerbi/Northstar.pbip) in Power BI Desktop. Four pages cover sales, regional and product performance, inventory and returns, and publication quality. The [reporting guide](docs/retail_reporting.md) explains the star schema, measures, sample checks and refresh steps. The [cloud guide](cloud/README.md) documents the S3 raw upload and Azure Spark job, including the distinction between local checks and live provider evidence.
 
 The first independent 20-question run with the local language model scored 19/20. See the [test method and failure analysis](docs/document_evaluation.md). A [weekly refresh workflow](.github/workflows/sample-refresh.yml) is opt-in. The reporting guide also includes a date-held-out synthetic demand forecasting exercise.
+
+[Portfolio case study and screen recording](docs/case_study.md)
