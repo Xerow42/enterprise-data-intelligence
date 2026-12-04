@@ -5,7 +5,9 @@
     "quote": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
     "questions": [
       "Qui vérifie la réserve à Lille ?",
-      "Que vérifie le responsable avant un transfert à Lille ?"
+      "Que vérifie le responsable avant un transfert à Lille ?",
+      "Qui contrôle la réserve du magasin de Lille ?",
+      "À Lille, qui intervient avant le transfert au dépôt régional ?"
     ]
   },
   {
@@ -13,7 +15,9 @@
     "section": "Écart de comptage",
     "quote": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
     "questions": [
-      "Que fait le magasin en cas d’écart de comptage ?"
+      "Que fait le magasin en cas d’écart de comptage ?",
+      "Comment traiter un écart de comptage ?",
+      "Où consigner un écart de comptage ?"
     ]
   },
   {
@@ -21,7 +25,9 @@
     "section": "Réception au comptoir",
     "quote": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
     "questions": [
-      "Que relève le comptoir à la réception du retour ?"
+      "Que relève le comptoir à la réception du retour ?",
+      "Quelles références faut-il saisir au comptoir des retours ?",
+      "Quelles informations conserver à la réception du retour ?"
     ]
   },
   {
@@ -29,7 +35,9 @@
     "section": "Suivi du remboursement",
     "quote": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement.",
     "questions": [
-      "Qui rapproche le dossier de retour de la confirmation de remboursement ?"
+      "Qui rapproche le dossier de retour de la confirmation de remboursement ?",
+      "Quel service assure le suivi du remboursement ?",
+      "Comment le service comptable vérifie-t-il le remboursement ?"
     ]
   }
 ]
