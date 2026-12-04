@@ -31,3 +31,22 @@ These fixed examples were written for this project. They contain fictional order
 | --- | --- | ---: |
 | 2026-01 | (2 × 20.00 − 5.00) + (1 × 15.00 − 0.00) | €50.00 |
 | 2026-02 | 3 × 10.00 − 0.00 | €30.00 |
+
+## Published monthly measures
+
+Gold contains one row per calendar month that has an accepted sales line. Money uses fixed-point decimal euros.
+
+| Field | Meaning |
+| --- | --- |
+| `order_month` | First day of the calendar month of the valid order. |
+| `gross_sales_eur` | Sum of quantity times pre-tax unit price before line discounts. |
+| `discounts_eur` | Sum of whole-line discounts, applied once per accepted line. |
+| `net_sales_before_refunds_eur` | Gross sales minus line discounts, excluding tax, shipping and refunds. |
+| `orders_with_sales` | Distinct valid order IDs with at least one accepted line in the month. |
+| `units_sold` | Sum of accepted quantities. |
+
+## Quality rules
+
+Identifiers are trimmed. Dates must be valid calendar dates written as YYYY-MM-DD (years 0001–9999). Line number and quantity must fit a positive 32-bit integer. Prices and discounts must be nonnegative decimals with at most two fractional digits and fit DECIMAL(12,2). A whole-line discount cannot exceed the gross line amount. Product and order identifiers must be populated.
+
+A repeated order ID rejects every competing order row. A repeated order-line key rejects every row with that key, including differently padded line numbers that represent the same integer. Every accepted line must reference exactly one accepted order. The pipeline records one primary reason per rejected row. Missing keys and invalid line numbers take precedence over duplicate checks on lines. A file with a wrong header or the wrong number of fields fails the batch before publication. Blank physical lines are skipped.

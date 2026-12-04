@@ -1,0 +1,35 @@
+[
+  {
+    "document": "stock-lille.md",
+    "section": "Contrôle de réserve",
+    "quote": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+    "questions": [
+      "Qui vérifie la réserve à Lille ?",
+      "Que vérifie le responsable avant un transfert à Lille ?"
+    ]
+  },
+  {
+    "document": "stock-lille.md",
+    "section": "Écart de comptage",
+    "quote": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+    "questions": [
+      "Que fait le magasin en cas d’écart de comptage ?"
+    ]
+  },
+  {
+    "document": "retours.md",
+    "section": "Réception au comptoir",
+    "quote": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+    "questions": [
+      "Que relève le comptoir à la réception du retour ?"
+    ]
+  },
+  {
+    "document": "retours.md",
+    "section": "Suivi du remboursement",
+    "quote": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement.",
+    "questions": [
+      "Qui rapproche le dossier de retour de la confirmation de remboursement ?"
+    ]
+  }
+]
