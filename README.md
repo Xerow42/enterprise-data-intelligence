@@ -49,7 +49,7 @@ python -m src.report_qa "Qui vérifie la réserve à Lille ?"
 python -m src.report_qa "Qui vérifie la réserve à Paris ?"
 ```
 
-The Lille example quotes a passage and names its document and section. Paris has no approved evidence and returns `insufficient_evidence` with an empty citation list. Pass `--reports path/to/batch/bronze/reports` to query a specific published snapshot. The pilot covers four passages and five reviewed question formulations. Free-form retrieval and model-generated answers are future work.
+The Lille example quotes a passage and names its document and section. Paris has no approved evidence and returns `insufficient_evidence` with an empty citation list. Pass `--reports path/to/batch/bronze/reports` to query a specific published snapshot. The CLI uses four source passages. See the local dashboard section for search and optional model support.
 
 ## Verification
 
@@ -61,3 +61,25 @@ python -m scripts.benchmark_sales
 The original integration test checks the January and February reference amounts. The additional tests cover malformed records, Parquet types, separate calendar years, safe replay, concurrent publication, and evidence-based abstention. GitHub Actions runs the suite on Linux and Windows for pull requests targeting `main` and pushes to `main`.
 
 The optional benchmark generates 100,000 order lines in a temporary directory, checks published amounts against an independent calculation, and prints elapsed publication time, OS and Spark version. See the [architecture and milestone scope](docs/local_platform.md).
+
+## Local dashboard and API
+
+With the virtual environment active, publish the sample, build the React client, then start the read-only service from the repository root. Node 22+ and npm are required to build the client.
+
+```shell
+python -m src.pipeline
+npm ci --prefix frontend
+npm run build --prefix frontend
+python -m uvicorn src.api:app --host 127.0.0.1
+```
+
+Open http://127.0.0.1:8000/ for the monthly dashboard or /docs for the interactive API. Six indicators update when a month is selected. Average basket divides net merchandise sales before refunds by orders with valid sales. The publication time refers to the displayed batch. The API opens the most recently published complete snapshot, or returns HTTP 503 when none exists. Set NORTHSTAR_WAREHOUSE to select another warehouse directory before startup.
+
+| Endpoint | Output |
+| --- | --- |
+| GET /health | Latest publication time, batch ID and pipeline version |
+| GET /kpis | Sorted month rows with decimal euro strings |
+| GET /reports/search?q=réserve | Ranked matching sections with links to the original report snapshot |
+| POST /chat | Send a JSON object with a question field; receive a quotation and citations or an abstention |
+
+The sample catalog covers 13 approved formulations. Search ranks report sections by distinct shared keywords. The default assistant uses reviewed answers. An optional local Ollama server with an installed chat model can handle other formulations: set NORTHSTAR_OLLAMA_MODEL to that model's exact name before starting the API. It sees at most four retrieved passages. The API accepts a quotation only if it appears verbatim in the selected passage. A quotation can still be irrelevant; check its context. A model outage or invalid response causes abstention. The model protocol has an automated mock test; a live model still needs a separate evaluation. All model traffic stays on loopback.

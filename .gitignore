@@ -226,3 +226,5 @@ __marimo__/
 /warehouse/
 /spark-warehouse/
 /artifacts/
+/frontend/node_modules/
+/frontend/dist/
