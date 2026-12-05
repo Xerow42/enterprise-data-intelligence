@@ -40,3 +40,8 @@ jobs:
         run: |
           npm ci
           npm run build
+      - name: Verify the Windows launch command
+        if: runner.os == 'Windows'
+        run: |
+          python -m venv --system-site-packages .venv
+          .\.venv\Scripts\python.exe -m scripts.check_dashboard

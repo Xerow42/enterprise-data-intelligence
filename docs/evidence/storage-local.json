@@ -1,0 +1,13 @@
+{
+  "mode": "local-emulators",
+  "s3": "Moto",
+  "azure_blob": "Azurite",
+  "batch_id": "f011699219ff97dbf6f88bf9596f78d03324bfb7fa3e27f905ad32e871fdf575",
+  "verified_raw_objects": 10,
+  "raw_upload_passes": 2,
+  "gold_readback_sha256": "886e005597c0e46560869786d9e47bef8ece9204d5289f93c92f7b7d9bf08c98",
+  "net_sales_before_refunds_eur": {
+    "2026-01-01": "50.00",
+    "2026-02-01": "30.00"
+  }
+}
