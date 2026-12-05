@@ -41,6 +41,10 @@ def digest(path):
 def copy_inputs(source, bronze):
     files = [Path("orders.csv"), Path("order_items.csv"), Path("reports/questions.json")]
     files.extend(path.relative_to(source) for path in sorted((source / "reports").glob("*.md")))
+    if (source / "retail").is_dir():
+        files.extend(Path("retail") / name for name in (
+            "products.csv", "stores.csv", "order_stores.csv", "returns.csv", "inventory.csv"
+        ))
     fingerprints = {}
     for name in files:
         destination = bronze / name

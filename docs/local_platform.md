@@ -20,12 +20,8 @@ All included sales and operations reports were written as fictional project fixt
 
 ## Evidence rules for documents
 
-Each approved question refers to a document, a named section, and a verbatim excerpt. The loader verifies that the excerpt occurs in the named section. A unique match returns that excerpt and the section reference. Accent, case, whitespace and ordinary punctuation differences are normalized. A different location, a negation or an unseen question generally has no match. Competing sources for an identical question or a withdrawn passage yield an abstention. This is a conservative local pilot; open-ended retrieval, an LLM and the broader RAG evaluation remain on the backlog. Numerical sales questions belong to Gold.
+Each approved question refers to a document, a named section, and a verbatim excerpt. The loader verifies that the excerpt occurs in the named section. A unique match returns that excerpt and the section reference. Accent, case, whitespace and ordinary punctuation differences are normalized. A different location, a negation or an unseen question generally has no match. Competing sources for an identical question or a withdrawn passage yield an abstention. This reviewed lookup is the default answer path. The optional local model uses retrieval and source-checked quotations for new questions. Numerical sales questions belong to Gold.
 
-## Remaining scope for the first portfolio release
+## Current portfolio milestones
 
-1. Build the Power BI model and report with region, category and date filters (F04).
-2. Extend report retrieval to open-ended questions, citations and a reviewed evaluation set (F05).
-3. Serve approved metrics and document answers through FastAPI, and connect the React interface (F07–F08).
-4. Demonstrate a controlled S3 upload and an Azure data job, record sanitized evidence, and remove billable resources (F09).
-5. Extend the retail model to products, stores, returns and inventory; record the data source policy, performance results and demo instructions as the scope grows.
+The [reporting guide](retail_reporting.md) covers the portable Power BI project, dimensional model and optional forecast. The [API and dashboard](../README.md#local-dashboard-and-api) provide an integrated local demo. The [assistant evaluation](document_evaluation.md) records the local model and its limitations. The [cloud guide](../cloud/README.md) distinguishes the tested local components from the live provider evidence still required. Power BI Desktop rendering and export, plus the controlled S3 and Azure demonstration, remain open.

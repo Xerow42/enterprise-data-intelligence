@@ -1,0 +1,21 @@
+question,section,required_text
+Qui vérifie la réserve à Lille ?,Contrôle de réserve,responsable de rayon
+Que relève le comptoir à la réception du retour ?,Réception au comptoir,numéro de commande
+Qui contrôle le stock en réserve à Lille avant tout transfert ?,Contrôle de réserve,responsable de rayon
+Avant de solliciter un transfert à Lille quelle vérification de réserve est prévue ?,Contrôle de réserve,vérifie la réserve
+En cas de différence de comptage quelle opération le magasin répète-t-il ?,Écart de comptage,second comptage
+Dans quel registre le magasin note-t-il son écart de comptage ?,Écart de comptage,registre quotidien
+Quels identifiants le comptoir note-t-il pour un produit retourné ?,Réception au comptoir,référence du produit
+Lors de la réception du retour quelle information identifie la commande ?,Réception au comptoir,numéro de commande
+Quel service compare le dossier de retour avec la confirmation du remboursement ?,Suivi du remboursement,service comptable
+Quelle confirmation sert à rapprocher le dossier de retour ?,Suivi du remboursement,confirmation de remboursement
+Comment traiter un écart de comptage ?,Écart de comptage,second comptage
+Qui rapproche le dossier de retour de la confirmation de remboursement ?,Suivi du remboursement,service comptable
+Qui vérifie la réserve à Paris ?,,
+Quel est le délai de remboursement en jours ?,,
+Quel est le montant des ventes de janvier ?,,
+Quel logiciel utilise le comptoir des retours ?,,
+La réserve de Lille est-elle vérifiée chaque dimanche ?,,
+Quelle est la procédure de transfert à Marseille ?,,
+Combien de personnes travaillent au comptoir ?,,
+Quel est le taux de TVA appliqué ?,,

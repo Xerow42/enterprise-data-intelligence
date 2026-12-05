@@ -1,0 +1,4 @@
+date,store_id,product_id,available_qty
+2026-01-31,S01,P01,3
+2026-01-31,S01,P02,0
+2026-02-01,S02,P03,7
