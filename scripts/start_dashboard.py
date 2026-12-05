@@ -65,8 +65,16 @@ def prepare():
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument(
+        "--verify", action="store_true", help="Run the local release checks and exit"
+    )
     args = parser.parse_args()
     prepare()
+    if args.verify:
+        from scripts.verify_local import verify
+
+        verify()
+        return
     os.environ.setdefault("SPARK_LOCAL_IP", "127.0.0.1")
     warehouse = Path(
         os.environ.get("NORTHSTAR_WAREHOUSE", ROOT / "warehouse")

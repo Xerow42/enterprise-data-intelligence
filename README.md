@@ -99,3 +99,5 @@ The first independent 20-question run with the local language model scored 19/20
 [Portfolio case study and screen recording](docs/case_study.md)
 
 [Release status against the original ten requirements](docs/release_status.md)
+
+To check the complete local release on Windows, double-click **Verifier-Northstar.cmd**. It runs the tests, starts and checks a temporary dashboard, installs project-local storage emulators, verifies the blob round trip, benchmarks 100,000 input lines and evaluates the small forecast. It also evaluates both question sets when Ollama is running with the installed local model. It reports a skipped model explicitly. Keep the terminal open until the final status. Power BI rendering is checked separately in Desktop.
