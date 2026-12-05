@@ -32,3 +32,9 @@ An early local model quoted Lille's procedure in response to questions about ano
 The current evidence covers local data processing, browser interactions, real local model inference, and structural checks of the Power BI project. The next acceptance evidence is a Power BI Desktop refresh, screenshots and PBIX export, followed by a genuine S3 upload and Azure job with a redacted execution record and resource cleanup.
 
 **Portfolio description:** Built a reproducible PySpark retail pipeline with validated Parquet outputs, a FastAPI and React analytics dashboard, and a local document assistant with source citations. Tested both numeric results and when the assistant should abstain.
+
+## No-account demonstration
+
+With Python 3.12, Java 17 and Node 22+ installed on Windows, double-click `Lancer-Northstar.cmd`. It prepares project dependencies, publishes the sample, starts FastAPI on a free local port and opens the browser. The first run needs internet access to install packages. Close the terminal to stop the demo.
+
+The [storage integration receipt](evidence/storage-local.json) comes from sending ten files through a local S3 server, reprocessing their downloaded bytes with Spark and reading the resulting Parquet back through the local Azure Blob API. January and February reconcile to €50 and €30. See the [storage demonstration guide](../cloud/README.md#complete-local-demonstration).

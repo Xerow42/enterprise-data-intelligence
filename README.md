@@ -2,6 +2,12 @@
 
 Northstar Retail is a fictional retailer. This repository builds monthly sales figures from order lines and provides an offline lookup for approved operations reports. All demonstration data is synthetic.
 
+## Open the project on Windows
+
+Extract the repository archive to your Desktop. With Python 3.12, Java 17 on PATH and Node 22+ installed, double-click **Lancer-Northstar.cmd**. It prepares the local environment, builds the dashboard, publishes the sample and opens the browser. The first run downloads dependencies. The terminal shows the address and stops the service when closed. You can also [watch the recorded walkthrough](docs/demo/retail-walkthrough.mp4).
+
+For Power BI, open `powerbi/Northstar.pbip` from the extracted folder. Keep its two neighbouring folders with it. For the full storage demonstration using local S3 and Azure Blob emulators, see the [zero-account instructions](cloud/README.md#complete-local-demonstration).
+
 ## Run the sample
 
 Use Python 3.12, Java 17 (a JDK with `JAVA_HOME` set), and run from the repository root. In PowerShell:
@@ -91,3 +97,5 @@ Open the [editable Power BI project](powerbi/Northstar.pbip) in Power BI Desktop
 The first independent 20-question run with the local language model scored 19/20. See the [test method and failure analysis](docs/document_evaluation.md). A [weekly refresh workflow](.github/workflows/sample-refresh.yml) is opt-in. The reporting guide also includes a date-held-out synthetic demand forecasting exercise.
 
 [Portfolio case study and screen recording](docs/case_study.md)
+
+[Release status against the original ten requirements](docs/release_status.md)

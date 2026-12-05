@@ -27,3 +27,17 @@ The sample refresh workflow runs on demand. To opt in to a Monday 06:17 UTC chec
 ## Optional demand forecast
 
 Run `python -m scripts.forecast_demand data/forecast_demo/daily_units.csv`. The separate teaching series contains 70 consecutive synthetic observations generated from a weekday pattern, gradual trend and bounded noise. The first 56 days fit a linear model predicting daily units from the observation seven days earlier. Each of the last 14 days is a one-day-ahead prediction using only an observation already known at its forecast origin. The weekly seasonal baseline predicts the previous week's units. Mean absolute error was 2.68 units for the fitted model and 3.21 for the baseline. The short January/February transactions in the operational sample are insufficient to evaluate real demand.
+
+## Verify this report in Power BI Desktop
+
+Open the extracted `powerbi/Northstar.pbip` with its sibling Report and SemanticModel folders. Select **Home → Refresh** to load the embedded synthetic data. The steps below verify the report against independently calculated values.
+
+| Page and selection | Expected result |
+| --- | --- |
+| Executive Overview, all filters cleared | €85 gross, €5 discounts, €80 net, two orders, six units, €40 average basket |
+| Regional and Product Performance, Hauts-de-France and Home, 31 Jan 2026 | €35 net, two units |
+| Regional and Product Performance, Auvergne-Rhône-Alpes and Stationery, 1 Feb 2026 | €30 net, three units |
+| Inventory and Returns, all dates, all regions and categories | At the date level, 31 Jan has one zero-stock observation out of two. On 2 Feb the single return has no same-day sales denominator. Across the full period the underlying rates are 1/3 stockouts and 1/6 returns. |
+| Data Quality and Freshness | Zero rejected rows and the UTC publication timestamp for the embedded batch |
+
+Save a screenshot of each page and use **File → Save As** with the Power BI report (.pbix) format. Opening the project, refreshing the model and observing these results in Desktop closes the native report acceptance step.
