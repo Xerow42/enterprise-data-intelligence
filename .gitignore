@@ -231,3 +231,25 @@ __marimo__/
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 /cloud/emulator/node_modules/
+
+# Local environment overrides and provider credentials
+.env.*
+!.env.example
+!.env.sample
+.aws/
+.azure/
+.npmrc
+!.npmrc.example
+.netrc
+_netrc
+*.pem
+*.key
+*.p12
+*.pfx
+*.tfstate
+*.tfstate.*
+*.tfvars
+local.settings.json
+credentials.csv
+*_credentials.csv
+*.publishsettings
