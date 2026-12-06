@@ -3,6 +3,7 @@
 import argparse
 import csv
 import errno
+import os
 import hashlib
 import json
 import shutil
@@ -15,7 +16,7 @@ from tempfile import TemporaryDirectory
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pyspark.sql import SparkSession, functions as F
-from pyspark.sql import types as T
+from pyspark.sql.pandas.types import to_arrow_schema
 
 from src.etl.monthly_sales import (
     ITEM_FIELDS, ORDER_FIELDS, SAMPLE, accepted_lines, classify_sales, monthly_totals,
@@ -69,33 +70,32 @@ def count_csv(path, fields):
         return count
 
 
-def arrow_schema(schema):
-    simple = {T.StringType: pa.string(), T.IntegerType: pa.int32(),
-              T.LongType: pa.int64(), T.DateType: pa.date32()}
-    fields = []
-    for field in schema:
-        dtype = field.dataType
-        if isinstance(dtype, T.DecimalType):
-            arrow_type = pa.decimal128(dtype.precision, dtype.scale)
-        else:
-            arrow_type = simple[type(dtype)]
-        fields.append(pa.field(field.name, arrow_type, nullable=field.nullable))
-    return pa.schema(fields)
-
-
 def write_table(frame, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    schema = arrow_schema(frame.schema)
-    count = 0
-    reasons = Counter()
-    with pq.ParquetWriter(destination, schema, compression="snappy") as writer:
-        for group in batched(frame.toLocalIterator(), 2048):
-            records = [row.asDict() for row in group]
-            writer.write_table(pa.Table.from_pylist(records, schema=schema))
-            count += len(records)
-            if "reason" in schema.names:
-                reasons.update(row["reason"] for row in records)
-    return count, dict(sorted(reasons.items()))
+    if os.name == "nt":
+        # Desktop Windows may lack Hadoop's native filesystem helpers.
+        schema = to_arrow_schema(frame.schema)
+        with pq.ParquetWriter(destination, schema, compression="snappy") as writer:
+            for group in batched(frame.toLocalIterator(), 2048):
+                rows = [row.asDict() for row in group]
+                writer.write_table(pa.Table.from_pylist(rows, schema=schema))
+    else:
+        # Keep the single-file contract used by the local API and batch manifests.
+        with TemporaryDirectory(dir=destination.parent) as temp:
+            dataset = Path(temp) / "dataset"
+            frame.coalesce(1).write.parquet(str(dataset))
+            part, = dataset.glob("part-*.parquet")
+            part.replace(destination)
+
+    parquet = pq.ParquetFile(destination)
+    try:
+        reasons = Counter()
+        if "reason" in parquet.schema_arrow.names:
+            for batch in parquet.iter_batches(columns=["reason"]):
+                reasons.update(batch.column(0).to_pylist())
+        return parquet.metadata.num_rows, dict(sorted(reasons.items()))
+    finally:
+        parquet.close()
 
 
 def build_outputs(spark, root):

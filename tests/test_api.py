@@ -104,6 +104,17 @@ class ReportsAPI(unittest.TestCase):
                 )
             self.assertEqual(result["status"], status)
 
+    def test_configured_model_does_not_bypass_retrieval_for_reviewed_question(self):
+        import httpx
+
+        question = "Qui contrôle la réserve du magasin de Lille ?"
+        with httpx.Client(transport=httpx.MockTransport(
+            lambda request: httpx.Response(503)
+        )) as client:
+            response = answer(DEFAULT_REPORTS, question, passages, client, "test-model")
+        self.assertEqual(response["status"], "insufficient_evidence")
+        self.assertEqual(response["citations"], [])
+
     def test_scope_guard_keeps_locations_numbers_and_time_in_scope(self):
         from src.document_answer import matches_scope
 

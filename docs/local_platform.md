@@ -2,7 +2,7 @@
 
 ## Architecture decision
 
-Run Spark locally for parsing, joins and aggregation. Preserve the raw files alongside a UTC batch manifest. Publish Silver, Gold and rejects as typed Parquet so a reporting tool can read the results directly. The local writer uses Arrow in groups of up to 2,048 rows pulled from Spark partitions. This keeps the local publication path portable on a Windows installation without a native Hadoop writer. A single local writer limits throughput. A cloud deployment will need distributed output and an object-store commit protocol.
+Run Spark locally for parsing, joins and aggregation. Preserve the raw files alongside a UTC batch manifest. Publish Silver, Gold and rejects as typed Parquet so a reporting tool can read the results directly. Linux and macOS write native Spark Parquet. Each small local table is coalesced to one part and published using its stable filename. Windows writes the same file with PyArrow in groups of up to 2,048 rows. This keeps the local publication path portable on a Windows installation without a native Hadoop writer. A single local writer limits throughput. A cloud deployment will need distributed output and an object-store commit protocol.
 
 The versioned batch identifier is a SHA-256 hash of the rule version and the input file hashes, including report filenames and content. It applies to a full snapshot. The process builds a complete temporary directory on the destination filesystem, reconciles accepted and rejected counts, writes its manifest, then renames the directory into place. Competing writers accept the already published copy after checking its hashes. A failed build publishes no partial batch. Following a forced process termination, a leftover `.staging-*` directory is outside the batch namespace. Consumers open a batch by its identifier and manifest.
 
@@ -20,7 +20,7 @@ All included sales and operations reports were written as fictional project fixt
 
 ## Evidence rules for documents
 
-Each approved question refers to a document, a named section, and a verbatim excerpt. The loader verifies that the excerpt occurs in the named section. A unique match returns that excerpt and the section reference. Accent, case, whitespace and ordinary punctuation differences are normalized. A different location, a negation or an unseen question generally has no match. Competing sources for an identical question or a withdrawn passage yield an abstention. This reviewed lookup is the default answer path. The optional local model uses retrieval and source-checked quotations for new questions. Numerical sales questions belong to Gold.
+Each approved question refers to a document, a named section, and a verbatim excerpt. The loader verifies that the excerpt occurs in the named section. A unique match returns that excerpt and the section reference. Accent, case, whitespace and ordinary punctuation differences are normalized. A different location, a negation or an unseen question generally has no match. Competing sources for an identical question or a withdrawn passage yield an abstention. This reviewed lookup is the default answer path. The optional local model uses retrieval and source-checked quotations for every question when configured. Numerical sales questions belong to Gold.
 
 ## Current portfolio milestones
 

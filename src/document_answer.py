@@ -38,16 +38,13 @@ def matches_scope(question, passage):
 
 
 def answer(reports, question, retrieve, client=None, model=None):
-    evidence = load_evidence(reports)
-    reviewed = answer_question(evidence, question)
-    if normalized(question) in evidence:
-        return reviewed
     model = model or os.environ.get("NORTHSTAR_OLLAMA_MODEL")
     if not model:
-        return reviewed
+        return answer_question(load_evidence(reports), question)
+    abstention = {"status": "insufficient_evidence", "answer": "Preuves insuffisantes.", "citations": []}
     candidates = retrieve(reports, question)[:4]
     if not candidates:
-        return reviewed
+        return abstention
     excerpts = [row[3] for row in candidates]
     payload = {
         "model": model,
@@ -88,7 +85,7 @@ def answer(reports, question, retrieve, client=None, model=None):
         choice = json.loads(response.json()["message"]["content"])
         index, quote = choice["index"], choice["citation"]
         if type(index) is not int or not 0 <= index < len(candidates):
-            return reviewed
+            return abstention
         _, document, section, passage = candidates[index]
         if (
             not isinstance(quote, str)
@@ -96,9 +93,9 @@ def answer(reports, question, retrieve, client=None, model=None):
             or quote not in passage
             or not matches_scope(question, quote)
         ):
-            return reviewed
+            return abstention
     except (httpx.HTTPError, ValueError, KeyError, TypeError):
-        return reviewed
+        return abstention
     return {
         "status": "answered",
         "answer": quote,
