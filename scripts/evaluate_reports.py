@@ -24,6 +24,8 @@ def evaluate(holdout=False):
             start = perf_counter()
             response = answer(DEFAULT_REPORTS, case["question"], passages)
             elapsed = perf_counter() - start
+            if response["status"] == "model_unavailable":
+                raise RuntimeError("The configured Ollama model is unavailable. Restart it before scoring.")
             correct = (
                 response["status"] == "insufficient_evidence" and not case["section"]
             )

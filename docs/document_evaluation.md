@@ -11,7 +11,7 @@ python -m scripts.evaluate_reports --model
 python -m scripts.evaluate_reports --model --holdout
 ```
 
-Each CSV fixes the expected section and a required phrase or specifies abstention. A correct answer must quote the source, match the expected section and contain the expected information. An abstention is correct only when the expected source is blank. The benchmark contains 12 supported and eight unsupported questions in each set. Its results describe these two synthetic reports.
+Each CSV fixes the expected section and a required phrase or specifies abstention. A correct answer must quote the source, match the expected section and contain the expected information. An abstention is correct only when the expected source is blank. The evaluator stops on a model outage so that unavailable inference cannot earn a correct abstention. The benchmark contains 12 supported and eight unsupported questions in each set. Its results describe these two synthetic reports.
 
 The implementation tested on December 6 routed every model-enabled question through retrieval. Qwen2.5 1.5B scored 18/20 on the development set and 20/20 on the separate regression set. Both sets have been used before, so neither measures generalization to new documents. Running the reviewed lookup with no model scored 12/20 and 8/20 respectively.
 

@@ -112,7 +112,7 @@ class ReportsAPI(unittest.TestCase):
             lambda request: httpx.Response(503)
         )) as client:
             response = answer(DEFAULT_REPORTS, question, passages, client, "test-model")
-        self.assertEqual(response["status"], "insufficient_evidence")
+        self.assertEqual(response["status"], "model_unavailable")
         self.assertEqual(response["citations"], [])
 
     def test_scope_guard_keeps_locations_numbers_and_time_in_scope(self):

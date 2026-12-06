@@ -29,7 +29,7 @@ Le projet PBIP contient un échantillon embarqué. Les quatre pages et dix mesur
 1. L’API sélectionne les rapports Markdown du batch. Les titres de niveau deux délimitent les passages.
 2. En mode Ollama, le moteur classe les passages par nombre de mots significatifs distincts en commun avec la question. Il envoie au plus quatre passages à Qwen2.5. Toute question suit ce chemin, y compris une formulation déjà connue.
 3. Le modèle renvoie un index et une citation. Le serveur vérifie l’index, la présence littérale de la citation et certaines contraintes de la question. Une réponse acceptée donne le document, la section et une URL liée au batch.
-4. Si les preuves sont insuffisantes ou le modèle indisponible, l’API peut s’abstenir. Une citation présente dans un document peut quand même répondre à une autre question. Les jeux d’évaluation mesurent ce risque.
+4. Si les preuves sont insuffisantes, l’API s’abstient. Si le service Ollama est indisponible, elle le signale et la recherche par mots-clés reste accessible. Une citation présente dans un document peut quand même répondre à une autre question. Les jeux d’évaluation mesurent ce risque.
 5. Avec le modèle désactivé, le mode hors ligne utilise uniquement les formulations revues du catalogue. La CLI de consultation du catalogue utilise aussi ce mode.
 
 ## Exécuter sur Windows

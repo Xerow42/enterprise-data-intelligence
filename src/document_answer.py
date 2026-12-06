@@ -94,7 +94,9 @@ def answer(reports, question, retrieve, client=None, model=None):
             or not matches_scope(question, quote)
         ):
             return abstention
-    except (httpx.HTTPError, ValueError, KeyError, TypeError):
+    except httpx.HTTPError:
+        return {"status": "model_unavailable", "answer": "Modèle local indisponible.", "citations": []}
+    except (ValueError, KeyError, TypeError):
         return abstention
     return {
         "status": "answered",

@@ -82,6 +82,9 @@ function Assistant() {
       <div aria-live="polite">
         {result?.error && <p>{result.error}</p>}
         {result?.answer && <p>{result.answer}</p>}
+        {result?.status === "model_unavailable" && (
+          <p>Vérifiez qu’Ollama est lancé et que le modèle est installé. Vous pouvez aussi choisir « Chercher un passage ».</p>
+        )}
         {result?.citations?.map((c) => (
           <a key={c.url} href={c.url}>
             {c.document} · {c.section}
