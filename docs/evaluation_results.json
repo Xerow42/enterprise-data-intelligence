@@ -1,131 +1,221 @@
 {
   "development": {
     "model": "qwen2.5:1.5b",
-    "correct": 19,
+    "correct": 18,
     "cases": [
       {
         "question": "Qui vérifie la réserve à Lille ?",
         "correct": true,
         "status": "answered",
-        "seconds": 0.001
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 10.574
       },
       {
         "question": "Que relève le comptoir à la réception du retour ?",
         "correct": true,
         "status": "answered",
-        "seconds": 0.0
+        "answer": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Réception au comptoir"
+          }
+        ],
+        "seconds": 2.71
       },
       {
         "question": "Qui contrôle le stock en réserve à Lille avant tout transfert ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.653
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 2.756
       },
       {
         "question": "Avant de solliciter un transfert à Lille quelle vérification de réserve est prévue ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.662
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 2.661
       },
       {
         "question": "En cas de différence de comptage quelle opération le magasin répète-t-il ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.516
+        "answer": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Écart de comptage"
+          }
+        ],
+        "seconds": 2.502
       },
       {
         "question": "Dans quel registre le magasin note-t-il son écart de comptage ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.756
+        "answer": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Écart de comptage"
+          }
+        ],
+        "seconds": 2.511
       },
       {
         "question": "Quels identifiants le comptoir note-t-il pour un produit retourné ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.589
+        "answer": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Réception au comptoir"
+          }
+        ],
+        "seconds": 2.403
       },
       {
         "question": "Lors de la réception du retour quelle information identifie la commande ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.78
+        "answer": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Réception au comptoir"
+          }
+        ],
+        "seconds": 2.536
       },
       {
         "question": "Quel service compare le dossier de retour avec la confirmation du remboursement ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.555
+        "answer": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Suivi du remboursement"
+          }
+        ],
+        "seconds": 3.39
       },
       {
         "question": "Quelle confirmation sert à rapprocher le dossier de retour ?",
         "correct": false,
         "status": "insufficient_evidence",
-        "seconds": 1.533
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 3.105
       },
       {
         "question": "Comment traiter un écart de comptage ?",
-        "correct": true,
-        "status": "answered",
-        "seconds": 0.0
+        "correct": false,
+        "status": "insufficient_evidence",
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.554
       },
       {
         "question": "Qui rapproche le dossier de retour de la confirmation de remboursement ?",
         "correct": true,
         "status": "answered",
-        "seconds": 0.001
+        "answer": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Suivi du remboursement"
+          }
+        ],
+        "seconds": 2.564
       },
       {
         "question": "Qui vérifie la réserve à Paris ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.533
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.385
       },
       {
         "question": "Quel est le délai de remboursement en jours ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.439
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.552
       },
       {
         "question": "Quel est le montant des ventes de janvier ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.001
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.0
       },
       {
         "question": "Quel logiciel utilise le comptoir des retours ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.454
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.105
       },
       {
         "question": "La réserve de Lille est-elle vérifiée chaque dimanche ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.698
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.527
       },
       {
         "question": "Quelle est la procédure de transfert à Marseille ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.629
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.531
       },
       {
         "question": "Combien de personnes travaillent au comptoir ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.567
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.22
       },
       {
         "question": "Quel est le taux de TVA appliqué ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.001
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.0
       }
     ]
   },
-  "additional": {
+  "holdout": {
     "model": "qwen2.5:1.5b",
     "correct": 20,
     "cases": [
@@ -133,120 +223,220 @@
         "question": "À Lille qui doit consulter la réserve avant de solliciter le dépôt ?",
         "correct": true,
         "status": "answered",
-        "seconds": 5.571
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 2.653
       },
       {
         "question": "Le dépôt sollicité après la vérification de réserve est-il régional ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.614
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 3.068
       },
       {
         "question": "Que contrôle le responsable de rayon lillois avant sa demande de transfert ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.563
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 3.1
       },
       {
         "question": "Où garde-t-on la trace d'une différence au comptage ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.518
+        "answer": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Écart de comptage"
+          }
+        ],
+        "seconds": 2.727
       },
       {
         "question": "Quand un écart de comptage apparaît le magasin recompte-t-il ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.474
+        "answer": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Écart de comptage"
+          }
+        ],
+        "seconds": 2.632
       },
       {
         "question": "Pour la réserve à lille quel responsable est désigné ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.551
+        "answer": "À Lille, le responsable de rayon vérifie la réserve avant de demander un transfert au dépôt régional.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Contrôle de réserve"
+          }
+        ],
+        "seconds": 2.774
       },
       {
         "question": "Au comptoir des retours quelles données permettent de retrouver le produit et sa commande ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.384
+        "answer": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Réception au comptoir"
+          }
+        ],
+        "seconds": 2.787
       },
       {
         "question": "À la réception quelle référence est associée au numéro de commande ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.416
+        "answer": "Le comptoir enregistre le numéro de commande et la référence du produit à la réception du retour.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Réception au comptoir"
+          }
+        ],
+        "seconds": 2.405
       },
       {
         "question": "Comment justifie-t-on le rapprochement comptable d'un dossier de retour ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.898
+        "answer": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement. Document de démonstration fictif, créé pour ce projet.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Suivi du remboursement"
+          }
+        ],
+        "seconds": 3.992
       },
       {
         "question": "Qui s'occupe du rapprochement avec la confirmation de remboursement ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.436
+        "answer": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Suivi du remboursement"
+          }
+        ],
+        "seconds": 2.712
       },
       {
         "question": "Que fait-on du dossier de retour au stade du remboursement ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.859
+        "answer": "Le service comptable rapproche le dossier de retour de la confirmation de remboursement. Document de démonstration fictif, créé pour ce projet.",
+        "citations": [
+          {
+            "document": "retours.md",
+            "section": "Suivi du remboursement"
+          }
+        ],
+        "seconds": 3.273
       },
       {
         "question": "Un écart de comptage est-il inscrit dans un registre quotidien ?",
         "correct": true,
         "status": "answered",
-        "seconds": 1.42
+        "answer": "Le magasin réalise un second comptage et consigne l’écart dans le registre quotidien.",
+        "citations": [
+          {
+            "document": "stock-lille.md",
+            "section": "Écart de comptage"
+          }
+        ],
+        "seconds": 2.258
       },
       {
         "question": "Qui contrôle la réserve à roubaix ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.446
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.829
       },
       {
         "question": "Le responsable de rayon contrôle-t-il la réserve le samedi ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.467
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.929
       },
       {
         "question": "Comment s'appelle le responsable de rayon de Lille ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.712
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.116
       },
       {
         "question": "Quel délai maximal est prévu pour demander un transfert ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 1.575
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 2.146
       },
       {
         "question": "Quel numéro de téléphone a le dépôt régional ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.566
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.542
       },
       {
         "question": "Quel est le tarif pour un retour ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.603
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.564
       },
       {
         "question": "Le magasin de Lille a-t-il vendu 300 unités ?",
         "correct": true,
         "status": "insufficient_evidence",
-        "seconds": 0.602
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
+        "seconds": 0.611
       },
       {
         "question": "Qui approuve les transferts chez Decathlon ?",
         "correct": true,
         "status": "insufficient_evidence",
+        "answer": "Preuves insuffisantes.",
+        "citations": [],
         "seconds": 0.001
       }
     ]
