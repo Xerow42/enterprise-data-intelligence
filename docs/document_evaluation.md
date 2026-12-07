@@ -25,4 +25,4 @@ Ollama 0.6.8 sur CPU, Qwen2.5 1.5B Q4_K_M, quatre threads, température 0, conte
 | Deux autres documents | 12/12 | 8/8 | 20/20 |
 | **Total** | **32/36** | **24/24** | **56/60** |
 
-Quatre questions disposaient d’une preuve et ont reçu « Preuves insuffisantes. » Deux concernaient le second comptage, deux le rapprochement du dossier de retour avec la confirmation de remboursement. Les 32 réponses affirmatives satisfont le barème sur ces jeux. Ce résultat décrit ces documents et ces questions. Il laisse ouverte la qualité sur un autre corpus. Le **19/20** cité dans le CV correspond au deuxième jeu.
+Quatre questions disposaient d’une preuve et ont reçu « Preuves insuffisantes. » Deux concernaient le second comptage, deux le rapprochement du dossier de retour avec la confirmation de remboursement. Les 32 réponses affirmatives satisfont le barème sur ces jeux. Ce résultat décrit ces documents et ces questions. Il laisse ouverte la qualité sur un autre corpus. 
