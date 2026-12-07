@@ -69,6 +69,18 @@ class ReportsAPI(unittest.TestCase):
         self.assertIn(data["answer"], self.client.get(source).text)
         self.assertEqual(self.client.get(source.replace("stock-lille.md", "notes.json")).status_code, 404)
 
+    def test_search_and_chat_links_preserve_the_report_filename(self):
+        filename = "réserve #2%.md"
+        quote = "À Brest, le quai réceptionne les palettes vertes."
+        (self.batch / "bronze/reports" / filename).write_text("# Quai\n## Palettes\n" + quote, encoding="utf-8")
+        hits = self.client.get("/reports/search", params={"q": "palettes Brest"}).json()["results"]
+        with patch("src.report_qa.select_quote", return_value={"index": 0, "citation": quote}):
+            answer = self.client.post("/chat", json={"question": "Qui réceptionne les palettes à Brest ?"}).json()
+        link = answer["citations"][0]
+        self.assertEqual((link["document"], link["url"]), (filename, hits[0]["url"]))
+        self.assertIn("%23", link["url"])
+        self.assertIn(quote, self.client.get(link["url"]).text)
+
     def test_server_month_filter(self):
         self.assertEqual(
             len(self.client.get("/kpis?month=2026-01").json()["months"]), 1

@@ -5,7 +5,7 @@ from pathlib import Path
 
 import httpx
 
-from src.report_qa import DEFAULT_REPORTS, answer, matches_scope, passages, sections
+from src.report_qa import DEFAULT_REPORTS, answer, matches_scope, passages
 
 
 class ReportEvidenceTest(unittest.TestCase):
