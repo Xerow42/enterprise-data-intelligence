@@ -7,7 +7,9 @@ import sys
 import urllib.error
 import urllib.request
 
+from scripts.evaluate_reports import FIXTURES, evaluate
 from scripts.start_dashboard import ROOT
+from src.report_qa import DEFAULT_MODEL, DEFAULT_REPORTS
 
 
 def run(*args, env=None):
@@ -24,7 +26,7 @@ def verify():
     print("2/3 - Mesure sur 100 000 lignes synthétiques", flush=True)
     run(py, "-m", "scripts.benchmark_sales", env=env)
     print("3/3 - Évaluation documentaire du modèle local", flush=True)
-    model = os.environ.get("NORTHSTAR_OLLAMA_MODEL", "qwen2.5:1.5b")
+    model = os.environ.get("NORTHSTAR_OLLAMA_MODEL") or DEFAULT_MODEL
     try:
         with urllib.request.urlopen(
             "http://127.0.0.1:11434/api/tags", timeout=3
@@ -37,21 +39,12 @@ def verify():
             f"Modèle non testé. Pour cette étape, démarrer Ollama avec {model} installé."
         )
     else:
-        env["NORTHSTAR_OLLAMA_MODEL"] = model
-        for label, flags in [
-            ("initial", []), ("deuxième", ["--holdout"]),
-            ("indépendant", ["--reports", "tests/fixtures/independent/reports",
-                            "--cases", "tests/fixtures/independent/questions.csv"]),
-        ]:
-            process = subprocess.run(
-                [py, "-m", "scripts.evaluate_reports", "--model", model, *flags],
-                cwd=ROOT,
-                env=env,
-                capture_output=True,
-                encoding="utf-8",
-                check=True,
-            )
-            result = json.loads(process.stdout)
+        for label, reports, fixture in (
+            ("initial", DEFAULT_REPORTS, FIXTURES / "report_eval.csv"),
+            ("deuxième", DEFAULT_REPORTS, FIXTURES / "report_holdout.csv"),
+            ("indépendant", FIXTURES / "independent/reports", FIXTURES / "independent/questions.csv"),
+        ):
+            result = evaluate(reports, fixture, model)
             total = len(result["cases"])
             print(f"Jeu {label} : {result['correct']}/{total}")
             if total != 20 or result["correct"] < 16:
