@@ -319,7 +319,7 @@
             "mode": "import",
             "source": {
               "type": "m",
-              "expression": "#table(type table [batch=text, published=text, rejected=number], {{\"f011699219ff97dbf6f88bf9596f78d03324bfb7fa3e27f905ad32e871fdf575\", \"2026-12-04T22:51:33.522958+00:00\", 0}})"
+              "expression": "#table(type table [batch=text, published=text, rejected=number], {{\"88ed9446a84191ded44f8eefff27e419095bc5b217fc03819fb6582250b51ea7\", \"2026-12-06T23:58:21.504878+00:00\", 0}})"
             }
           }
         ]

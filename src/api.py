@@ -6,6 +6,7 @@ import re
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
+from urllib.parse import quote
 
 import pyarrow.parquet as pq
 from fastapi import FastAPI, HTTPException, Query
@@ -13,8 +14,7 @@ from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from src.document_answer import answer
-from src.report_qa import normalized, sections
+from src.report_qa import answer, passages
 
 
 class Question(BaseModel):
@@ -37,26 +37,6 @@ def latest(warehouse):
     return path.parent, manifest
 
 
-STOP = set(
-    "a au aux ce ces dans de des du en et est il la le les l d un une que quel quelle qui pour par se sur comment qu fait faire".split()
-)
-
-
-def terms(text):
-    return set(normalized(text).split()) - STOP
-
-
-def passages(reports, query):
-    words = terms(query)
-    matches = []
-    for path in sorted(reports.glob("*.md")):
-        for title, body in sections(path).items():
-            overlap = words & terms(title + " " + body)
-            if overlap:
-                matches.append((len(overlap), path.name, title, body))
-    return sorted(matches, key=lambda row: (-row[0], row[1], row[2]))
-
-
 def create_app(warehouse, frontend):
     app = FastAPI(title="Northstar Retail", version="1.0")
     warehouse = Path(warehouse)
@@ -71,13 +51,14 @@ def create_app(warehouse, frontend):
     @app.get("/kpis")
     def kpis(
         month: str | None = Query(
-            default=None, pattern=r"^[1-9][0-9]{3}-(0[1-9]|1[0-2])$"
+            default=None, pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$"
         ),
     ):
         batch, manifest = latest(warehouse)
-        filters = (
-            [("order_month", "=", date.fromisoformat(month + "-01"))] if month else None
-        )
+        try:
+            filters = [("order_month", "=", date.fromisoformat(month + "-01"))] if month else None
+        except ValueError as exc:
+            raise HTTPException(422, "Invalid calendar month") from exc
         rows = pq.read_table(
             batch / "gold/monthly_sales.parquet", filters=filters
         ).to_pylist()
@@ -102,9 +83,9 @@ def create_app(warehouse, frontend):
                     "document": doc,
                     "section": section,
                     "text": body,
-                    "url": f"/reports/{batch.name}/{doc}",
+                    "url": f"/reports/{batch.name}/{quote(doc, safe='')}",
                 }
-                for _, doc, section, body in passages(batch / "bronze/reports", q)[:8]
+                for doc, section, body in passages(batch / "bronze/reports", q)[:8]
             ]
         }
 
@@ -122,9 +103,9 @@ def create_app(warehouse, frontend):
     def chat(request: Question):
         batch, _manifest = latest(warehouse)
         reports = batch / "bronze/reports"
-        result = answer(reports, request.question, passages)
+        result = answer(reports, request.question)
         for citation in result["citations"]:
-            citation["url"] = f"/reports/{batch.name}/{citation['document']}"
+            citation["url"] = f"/reports/{batch.name}/{quote(citation['document'], safe='')}"
         return result
 
     if (Path(frontend) / "index.html").is_file():

@@ -1,0 +1,21 @@
+question,section,required_text
+À Nantes qui dépose le colis dans le casier ?,Préparation du retrait,préparateur
+De quelle couleur est le casier réservé au retrait nantais ?,Préparation du retrait,casier bleu
+Quand le préparateur dépose-t-il le colis à Nantes ?,Préparation du retrait,bordereau est imprimé
+Que présente le client au comptoir pour retirer son colis ?,Remise au client,code de retrait
+Où figure le code avec lequel le comptoir fait la comparaison ?,Remise au client,inscrit sur le bordereau
+Qui compare le code présenté par le client ?,Remise au client,comptoir
+À Roubaix qui compte les cartons ?,Contrôle des cartons,réceptionnaire
+À quel moment les cartons sont-ils comptés avant la signature ?,Contrôle des cartons,avant de signer le bon de livraison
+Quel document la réceptionnaire de Roubaix signe-t-elle ?,Contrôle des cartons,bon de livraison
+Où place-t-on le colis endommagé ?,Colis endommagé,zone orange
+Qui doit décider du sort du colis endommagé ?,Colis endommagé,chef de quai
+Quelle trace garde-t-on du colis endommagé avant de le mettre de côté ?,Colis endommagé,photographié
+Quelle est la couleur du casier à Lyon ?,,
+Combien de colis chaque casier accepte-t-il ?,,
+Quel délai le client a-t-il pour retirer son colis ?,,
+Le comptoir remet-il les colis le dimanche ?,,
+Quel est le numéro de téléphone du chef de quai ?,,
+Dans quelle application le chauffeur enregistre-t-il son kilométrage ?,,
+Quel est le tarif de livraison à Roubaix ?,,
+Qui imprime les étiquettes à Toulouse ?,,

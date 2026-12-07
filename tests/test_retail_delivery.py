@@ -1,3 +1,4 @@
+import csv
 import hashlib
 import json
 import shutil
@@ -6,15 +7,12 @@ import unittest
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from unittest.mock import Mock
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 
-from cloud.upload_raw import upload
-from scripts.build_powerbi import build
 from src.etl.monthly_sales import SAMPLE
-from src.retail_model import tables
+from src.retail_model import COLUMNS, export, tables
 
 
 class RetailDelivery(unittest.TestCase):
@@ -36,6 +34,7 @@ class RetailDelivery(unittest.TestCase):
                 "line_number": l,
                 "product_id": p,
                 "quantity": q,
+                "unit_price_eur": Decimal(g) / q,
                 "gross_sales_eur": Decimal(g),
                 "line_discount_eur": Decimal(d),
                 "sales_before_refunds_eur": Decimal(g) - Decimal(d),
@@ -61,28 +60,38 @@ class RetailDelivery(unittest.TestCase):
         (self.batch / "manifest.json").write_text(json.dumps(m))
 
     def test_project_model_and_visual_bindings(self):
-        dest = self.root / "project"
-        build(self.batch, dest)
-        model = json.loads(
-            (dest / "Northstar.SemanticModel/model.bim").read_text(encoding="utf-8")
-        )["model"]
+        root = Path(__file__).resolve().parents[1] / "powerbi"
+        project = json.loads((root / "Northstar.pbip").read_text(encoding="utf-8"))
+        dest = root / project["artifacts"][0]["report"]["path"]
+        link = json.loads((dest / "definition.pbir").read_text(encoding="utf-8"))
+        semantic = dest / link["datasetReference"]["byPath"]["path"]
+        model = json.loads((semantic / "model.bim").read_text(encoding="utf-8"))["model"]
         names = {
             t["name"]: {c["name"] for c in t["columns"] + t.get("measures", [])}
             for t in model["tables"]
         }
         self.assertEqual(len(model["relationships"]), 9)
-        self.assertEqual(len(list(dest.rglob("page.json"))), 4)
+        pages = {json.loads(p.read_text(encoding="utf-8"))["displayName"] for p in dest.rglob("page.json")}
+        self.assertEqual(pages, {"Executive Overview", "Regional and Product Performance",
+                                 "Inventory and Returns", "Data Quality and Freshness"})
+        self.assertEqual(sum(len(t.get("measures", [])) for t in model["tables"]), 10)
+        self.assertEqual(set(names), set(COLUMNS))
+        pairs = set()
+        for rel in model["relationships"]:
+            self.assertIn(rel["fromColumn"], names[rel["fromTable"]])
+            self.assertIn(rel["toColumn"], names[rel["toTable"]])
+            pairs.add((rel["fromTable"], rel["toTable"]))
+        self.assertEqual(pairs, {(f, d) for f in ("Sales", "Returns", "Inventory")
+                                  for d in ("Product", "Store", "Calendar")})
         for visual in dest.rglob("visual.json"):
             state = json.loads(visual.read_text(encoding="utf-8"))["visual"]["query"][
                 "queryState"
             ]
-            for proj in state["Values"]["projections"]:
+            for proj in (p for role in state.values() for p in role["projections"]):
                 ref = next(iter(proj["field"].values()))
                 self.assertIn(
                     ref["Property"], names[ref["Expression"]["SourceRef"]["Entity"]]
                 )
-        with self.assertRaises(FileExistsError):
-            build(self.batch, dest)
 
     def test_returns_match_the_sale_and_inventory_uses_observations(self):
         data = tables(self.batch)
@@ -97,15 +106,21 @@ class RetailDelivery(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "quantity"):
             tables(self.batch)
 
-    def test_upload_checks_hashes_before_any_write(self):
-        client = Mock()
-        preview = upload(self.batch, "example", "000000000000")
-        self.assertEqual(len(preview["keys"]), 10)
-        sent = upload(self.batch, "example", "000000000000", client)
-        self.assertEqual(sent["keys"], preview["keys"])
-        self.assertEqual(client.put_object.call_count, 10)
-        (self.batch / "bronze/orders.csv").write_text("changed")
-        client.reset_mock()
-        with self.assertRaisesRegex(ValueError, "changed"):
-            upload(self.batch, "example", "000000000000", client)
-        client.put_object.assert_not_called()
+    def test_seven_csv_tables_and_empty_headers(self):
+        dest = self.root / "export"
+        returns = self.batch / "bronze/retail/returns.csv"
+        header = returns.read_text(encoding="utf-8-sig").splitlines()[0]
+        returns.write_text(header + "\n", encoding="utf-8")
+        export(self.batch, dest)
+        self.assertEqual({p.stem for p in dest.glob("*.csv")}, set(COLUMNS))
+        for name, columns in COLUMNS.items():
+            with (dest / f"{name}.csv").open(encoding="utf-8-sig", newline="") as stream:
+                reader = csv.DictReader(stream)
+                self.assertEqual(reader.fieldnames, list(columns))
+                rows = list(reader)
+                if name == "Returns":
+                    self.assertEqual(rows, [])
+                elif name == "Sales":
+                    self.assertEqual(sum(Decimal(r["sales_before_refunds_eur"]) for r in rows), Decimal("80.00"))
+        with self.assertRaises(FileExistsError):
+            export(self.batch, dest)

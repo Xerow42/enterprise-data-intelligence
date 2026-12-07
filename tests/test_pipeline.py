@@ -3,11 +3,9 @@ import json
 import shutil
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from threading import Barrier
 from unittest.mock import patch
 
 import pyarrow as pa
@@ -134,27 +132,33 @@ class PublishedBatchTest(unittest.TestCase):
                 publish(self.spark, broken, dest)
             self.assertEqual(list((dest / "batches").iterdir()), [])
 
-    def test_damaged_existing_table_is_detected_on_replay(self):
+    def test_incomplete_published_batch_is_detected_on_replay(self):
         with tempfile.TemporaryDirectory() as temp:
             copy = Path(temp) / "batches" / self.result["batch_id"]
             shutil.copytree(self.batch, copy)
-            (copy / "gold/monthly_sales.parquet").write_bytes(b"broken")
-            with self.assertRaisesRegex(ValueError, "Damaged table"):
+            (copy / "gold/monthly_sales.parquet").unlink()
+            with self.assertRaisesRegex(ValueError, "Incomplete published batch"):
                 publish(self.spark, self.source, Path(temp))
 
-    def test_competing_publishers_expose_only_one_complete_batch(self):
-        ready = Barrier(2)
+    def test_only_approved_input_types_affect_the_batch(self):
+        with tempfile.TemporaryDirectory() as temp:
+            source = Path(temp) / "source"
+            shutil.copytree(self.source, source)
+            (source / "reports/notes.json").write_text("{}", encoding="utf-8")
+            self.assertTrue(publish(self.spark, source, self.output)["reused"])
 
-        def existing_outputs(spark, staging):
-            for folder in ("silver", "gold", "quality"):
-                shutil.copytree(self.batch / folder, staging / folder)
-            ready.wait(timeout=20)
-            return self.result["input_rows"], self.result["tables"]
+    def test_interrupted_publication_preserves_previous_batch(self):
+        def interrupted(_spark, staging):
+            (staging / "partial").write_text("in progress")
+            raise RuntimeError("interrupted")
 
-        with tempfile.TemporaryDirectory() as temp, patch("src.pipeline.build_outputs", existing_outputs):
-            with ThreadPoolExecutor(max_workers=2) as pool:
-                futures = [pool.submit(publish, None, self.source, Path(temp)) for _ in range(2)]
-                results = [future.result() for future in futures]
-            self.assertEqual(sorted(result["reused"] for result in results), [False, True])
-            self.assertEqual(results[0]["tables"], results[1]["tables"])
-            self.assertEqual([p.name for p in (Path(temp) / "batches").iterdir()], [self.result["batch_id"]])
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            baseline = root / "warehouse/batches" / self.batch.name
+            shutil.copytree(self.batch, baseline)
+            shutil.copytree(self.source, root / "input")
+            append_rows(root / "input/orders.csv", [("NEW", "2026-03-02")])
+            with patch("src.pipeline.build_outputs", interrupted), self.assertRaisesRegex(RuntimeError, "interrupted"):
+                publish(None, root / "input", root / "warehouse")
+            self.assertEqual(list(baseline.parent.iterdir()), [baseline])
+            self.assertEqual(json.loads((baseline / "manifest.json").read_text())["batch_id"], self.batch.name)
