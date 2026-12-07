@@ -13,7 +13,7 @@ jobs:
   test:
     name: PySpark on ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 15
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -23,6 +23,8 @@ jobs:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version: "3.12"
@@ -33,18 +35,78 @@ jobs:
           java-version: "17"
       - name: Install runtime
         run: python -m pip install -r requirements.txt
-      - name: Run tests
-        if: runner.os != 'Windows'
+      - name: Run Python tests
         run: python -m unittest discover -s tests -v
-      - name: Build reporting interface
-        if: runner.os != 'Windows'
+      - name: Build React
         working-directory: frontend
         run: |
           npm ci
           npm run build
-      - name: Run the complete Windows verification
-        if: runner.os == 'Windows'
+      - name: Exercise the dashboard launcher
+        shell: bash
         run: |
           python -m venv --system-site-packages .venv
-          cmd /d /c "Verifier-Northstar.cmd <nul"
-          exit $LASTEXITCODE
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            .venv/Scripts/python -m scripts.check_dashboard
+          else
+            .venv/bin/python -m scripts.check_dashboard
+          fi
+      - name: Reconcile 100,000 sales lines
+        run: python -m scripts.benchmark_sales
+      - name: Evaluate the three question sets with local Qwen2.5
+        shell: bash
+        env:
+          OLLAMA_HOST: 127.0.0.1:11434
+        run: |
+          set -euo pipefail
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            archive=ollama-windows-amd64.zip
+            checksum=e1b6b1ac4a1050323db95664b976b6fe51a9f59ec990c004718cd38e7fcb16eb
+          else
+            archive=ollama-linux-amd64.tgz
+            checksum=9f9ff52b8297d6e40904f22bac09eac587a05111762bf278359621fbdb53dbb9
+          fi
+          mkdir -p ollama-runtime evaluation
+          curl -fsSL --retry 3 "https://github.com/ollama/ollama/releases/download/v0.6.8/$archive" -o "$archive"
+          echo "$checksum  $archive" | sha256sum --check
+          if [[ "$RUNNER_OS" == Windows ]]; then
+            unzip -q "$archive" -d ollama-runtime -x '*cuda*' '*rocm*'
+            runner=$(find ollama-runtime -iname ollama.exe -print -quit)
+          else
+            tar -xzf "$archive" -C ollama-runtime --exclude='*cuda*' --exclude='*rocm*'
+            runner=ollama-runtime/bin/ollama
+          fi
+          "$runner" serve > ollama.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:11434/api/tags > /dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          "$runner" pull qwen2.5:1.5b > pull.log 2>&1 || { tail -c 1000 pull.log; exit 1; }
+          curl -fsS http://127.0.0.1:11434/api/tags > evaluation/model.json
+          python -m scripts.evaluate_reports > evaluation/initial.json
+          python -m scripts.evaluate_reports --holdout > evaluation/second.json
+          python -m scripts.evaluate_reports --reports tests/fixtures/independent/reports --cases tests/fixtures/independent/questions.csv > evaluation/independent.json
+      - name: Report question-level decisions
+        shell: python {0}
+        run: |
+          import json, os
+          from pathlib import Path
+          digest = json.loads(Path("evaluation/model.json").read_text())["models"][0]["digest"]
+          assert digest == "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b", digest
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+              for name in ("initial", "second", "independent"):
+                  result = json.loads(Path(f"evaluation/{name}.json").read_text(encoding="utf-8"))
+                  cases = result["cases"]
+                  wrong = [c["question"] for c in cases if not c["correct"] and c["status"] == "answered"]
+                  print(f"{name} — {result['correct']}/{len(cases)}, incorrect answers {wrong}", file=summary)
+                  print(name, result["correct"], "of", len(cases), "incorrect answers", wrong)
+                  assert len(cases) == 20 and result["correct"] >= 16
+      - name: Keep the detailed evaluation
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: rag-${{ matrix.os }}
+          path: evaluation/*.json
+          if-no-files-found: warn

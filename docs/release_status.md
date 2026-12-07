@@ -1,22 +1,18 @@
-# Portfolio release status
+# État de livraison
 
-The no-account edition runs on local Windows or Linux with synthetic inputs. The original blueprint has ten mandatory requirements. The acceptance count gives each requirement equal weight.
+| Périmètre du guide cible | Preuve reproductible |
+| --- | --- |
+| Bronze, Silver, Gold, rejets et idempotence | Tests des décimaux, dates, doublons, lignes orphelines, rejeu, lot incomplet et interruption. Sur l’exemple, deux commandes et trois lignes acceptées, zéro rejet. |
+| FastAPI et React | Le lanceur publie le lot, sert le client et réconcilie le mois de février à 30 €. Le tableau de bord permet de changer de mois, consulter un passage et ouvrir une citation datée par son lot. |
+| Power BI | Sept tables, neuf relations entre faits et dimensions, quatre pages et dix mesures. Les liaisons des visuels et l’export CSV sont testés. Les contrôles dans Desktop sont détaillés dans le [guide](retail_reporting.md). |
+| Qwen2.5 et Ollama | [Résultats par question](evaluation_results.json) et [protocole](document_evaluation.md). |
+| GitHub Actions | La [PR nº 8](https://github.com/Xerow42/enterprise-data-intelligence/pull/8/checks) associe au commit les tests Windows et Ubuntu, le build React, le lanceur, le benchmark et les 60 décisions RAG par système. |
 
-| ID | Deliverable | Evidence |
-| --- | --- | --- |
-| F01 | Import approved sources | Immutable Bronze input copies and checksums |
-| F02 | Publish trusted aggregates | Silver and Gold Parquet with exact decimal euros |
-| F03 | Trace quality failures | Rejects with reasons and reconciled row counts |
-| F04 | Four-page Power BI report | Editable PBIP, ten DAX measures, slicers and schema checks. All four pages were checked in Power BI Desktop on Windows on 5 December 2026. The delivered format is PBIP. |
-| F05 | Answer document questions with citations | Local model evaluation and batch-specific report links |
-| F06 | Abstain on insufficient evidence | Unsupported locations, dates and identifying information are covered in tests and evaluation fixtures |
-| F07 | Read-only API | Health, monthly sales, report search and cited answers |
-| F08 | Integrated local UI | Dashboard, publication timestamp, question panel and recorded browser walkthrough |
-| F09 | Demonstrate AWS and Azure | The no-account edition verifies S3-compatible ingestion and Azure Blob readback through loopback emulators. Live provider execution remains outside this edition. |
-| F10 | Test through GitHub Actions | Python tests and frontend build on Ubuntu and Windows |
+L’exécution locale du 7 décembre 2026 a fourni les observations suivantes.
 
-Nine of ten original requirements have acceptance evidence. The owner chose zero cloud spending and has no provider accounts. The [local storage receipt](evidence/storage-local.json) documents the substitute demonstration. The [Power BI guide](retail_reporting.md#verify-this-report-in-power-bi-desktop) lists the steps for repeating the checks.
+- Les deux publications du même exemple ont renvoyé le lot `88ed9446a84191ded44f8eefff27e419095bc5b217fc03819fb6582250b51ea7` et le même horodatage UTC. Seul l’indicateur de réutilisation a changé.
+- Le benchmark Linux a publié 100 000 lignes en 10,05 secondes avec Spark 4.0.3 en mode local à deux threads. Chaque mois totalise 500 000 €. La durée dépend de la machine.
+- Dans Chromium, les six indicateurs, les filtres de janvier et février, la réponse citée pour Lille, l’ouverture du document, l’abstention pour Paris et la recherche d’un passage ont été contrôlés. [Capture](demo/dashboard.png) · [Démonstration enregistrée](demo/retail-walkthrough.mp4)
+- Les 20 fichiers de définition du rapport, dont quatre pages et treize visuels, ont passé la validation des schémas JSON publiés par Microsoft. Les sept tableaux de la publication ont été exportés en CSV. Les six tables métier du modèle correspondent à l’exemple publié et la table Publication reprend le lot et sa date.
 
-Desktop observations matched the sample data: €80 net across six units, €30 net on 1 February, and regional/category amounts of €35, €15 and €30. Inventory and Returns showed one returned unit, a 16.7% return rate and a 33.3% stockout rate. Data Quality and Freshness displayed the batch identifier, a publication time of 2026-12-04 22:51:33 UTC and zero rejected rows.
-
-The optional extension includes an opt-in refresh workflow and a demand-forecast comparison on held-out synthetic dates. They do not affect the mandatory count.
+La vérification indépendante dans Power BI Desktop consiste à ouvrir le projet livré, actualiser les quatre pages et reproduire les sélections et valeurs de référence. Les tests de structure et de données facilitent ce contrôle. Desktop assure le rendu et exécute les mesures DAX.

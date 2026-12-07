@@ -1,27 +1,11 @@
-# Local retail platform
+# Publication locale avec PySpark
 
-## Architecture decision
+Un lot représente une photographie des fichiers d’entrée. Bronze conserve les deux CSV de ventes, les rapports Markdown et, pour la démonstration BI, les cinq CSV produits, magasins, affectations, retours et stock. Le manifeste enregistre l’empreinte SHA-256 de chaque copie et la version des règles. Modifier un fichier ou la version produit un autre identifiant de lot.
 
-Run Spark locally for parsing, joins and aggregation. Preserve the raw files alongside a UTC batch manifest. Publish Silver, Gold and rejects as typed Parquet so a reporting tool can read the results directly. The local writer uses Arrow in groups of up to 2,048 rows pulled from Spark partitions. This keeps the local publication path portable on a Windows installation without a native Hadoop writer. A single local writer limits throughput. A cloud deployment will need distributed output and an object-store commit protocol.
+Silver contient les commandes acceptées et leurs lignes typées. Gold contient les ventes par mois calendaire. Les tables de qualité conservent les lignes rejetées, leur contenu initial et leur motif. Les sommes utilisent des décimaux. Avant publication, le pipeline vérifie que le nombre de lignes d’entrée est égal aux lignes acceptées plus les lignes rejetées, pour chaque fichier de ventes.
 
-The versioned batch identifier is a SHA-256 hash of the rule version and the input file hashes, including report filenames and content. It applies to a full snapshot. The process builds a complete temporary directory on the destination filesystem, reconciles accepted and rejected counts, writes its manifest, then renames the directory into place. Competing writers accept the already published copy after checking its hashes. A failed build publishes no partial batch. Following a forced process termination, a leftover `.staging-*` directory is outside the batch namespace. Consumers open a batch by its identifier and manifest.
+Un seul processus publie à la fois. Il prépare le lot dans un répertoire temporaire sur le même disque puis le renomme après validation. Les lecteurs voient un lot complet. Un rejeu identique vérifie le manifeste et la présence des fichiers attendus, puis restitue le lot existant. Les empreintes identifient les entrées. Le rejeu ne recalcule pas l’intégrité de chaque Parquet.
 
-## Users and acceptance
+Sous Linux, Spark produit le Parquet natif. Sous Windows, PyArrow écrit le même schéma par groupes de 2 048 lignes pour les configurations dépourvues des composants Hadoop natifs. Spark effectue les transformations sur les deux systèmes.
 
-| User | Need | Evidence available in this milestone |
-| --- | --- | --- |
-| Data engineer | Load the approved local fixtures and replay a batch safely (F01) | One command copies two CSV files and reports, records fingerprints and reuses unchanged input. |
-| Analyst | Read trusted monthly sales (F02) | Gold Parquet contains dates, exact decimal amounts and counts. The reference totals are checked in tests. |
-| Data engineer | Trace rejected records (F03) | Reject files preserve source values and reasons. Input counts reconcile with accepted and rejected counts. |
-| Store manager | Get an explicit answer when an operations report offers no evidence (F06) | A question with missing or ambiguous evidence returns an explicit abstention and no citations. |
-| Reviewer | Reproduce the checks on the repository (F10) | A GitHub Actions workflow executes the same suite on pull requests and on main. |
-
-All included sales and operations reports were written as fictional project fixtures. They contain no external dataset or customer records. A future external dataset needs a documented license and provenance before import.
-
-## Evidence rules for documents
-
-Each approved question refers to a document, a named section, and a verbatim excerpt. The loader verifies that the excerpt occurs in the named section. A unique match returns that excerpt and the section reference. Accent, case, whitespace and ordinary punctuation differences are normalized. A different location, a negation or an unseen question generally has no match. Competing sources for an identical question or a withdrawn passage yield an abstention. This reviewed lookup is the default answer path. The optional local model uses retrieval and source-checked quotations for new questions. Numerical sales questions belong to Gold.
-
-## Current portfolio milestones
-
-The [reporting guide](retail_reporting.md) covers the portable Power BI project, dimensional model and optional forecast. The [API and dashboard](../README.md#local-dashboard-and-api) provide an integrated local demo. The [assistant evaluation](document_evaluation.md) records the local model and its limitations. The [cloud guide](../cloud/README.md) distinguishes the tested local components from the live provider evidence still required. Power BI Desktop rendering and export, plus the controlled S3 and Azure demonstration, remain open.
+L’API lit le manifeste publié le plus récent. `GET /health` expose sa version et sa date, `GET /kpis?month=2026-02` lit Gold. `GET /reports/search?q=réserve` recherche un passage. `POST /chat` vérifie la citation choisie par le modèle. L’URL de la citation contient l’identifiant du lot et reste vérifiable après une publication ultérieure.

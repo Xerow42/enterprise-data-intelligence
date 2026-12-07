@@ -2,9 +2,9 @@
 
 import argparse
 import csv
-import errno
 import hashlib
 import json
+import os
 import shutil
 from collections import Counter
 from datetime import datetime, timezone
@@ -15,15 +15,15 @@ from tempfile import TemporaryDirectory
 import pyarrow as pa
 import pyarrow.parquet as pq
 from pyspark.sql import SparkSession, functions as F
-from pyspark.sql import types as T
+from pyspark.sql.pandas.types import to_arrow_schema
 
 from src.etl.monthly_sales import (
     ITEM_FIELDS, ORDER_FIELDS, SAMPLE, accepted_lines, classify_sales, monthly_totals,
 )
-from src.report_qa import load_evidence
+from src.report_qa import sections
 
 
-PIPELINE_VERSION = "retail-local-v1"
+PIPELINE_VERSION = "retail-local-v2"
 DEFAULT_OUTPUT = Path(__file__).resolve().parents[1] / "warehouse"
 SILVER_ORDERS = "silver/orders.parquet"
 SILVER_LINES = "silver/sales_lines.parquet"
@@ -39,8 +39,11 @@ def digest(path):
 
 
 def copy_inputs(source, bronze):
-    files = [Path("orders.csv"), Path("order_items.csv"), Path("reports/questions.json")]
-    files.extend(path.relative_to(source) for path in sorted((source / "reports").glob("*.md")))
+    reports = sorted((source / "reports").glob("*.md"))
+    if not reports:
+        raise ValueError("At least one Markdown report is required")
+    files = [Path("orders.csv"), Path("order_items.csv")]
+    files.extend(path.relative_to(source) for path in reports)
     if (source / "retail").is_dir():
         files.extend(Path("retail") / name for name in (
             "products.csv", "stores.csv", "order_stores.csv", "returns.csv", "inventory.csv"
@@ -69,33 +72,32 @@ def count_csv(path, fields):
         return count
 
 
-def arrow_schema(schema):
-    simple = {T.StringType: pa.string(), T.IntegerType: pa.int32(),
-              T.LongType: pa.int64(), T.DateType: pa.date32()}
-    fields = []
-    for field in schema:
-        dtype = field.dataType
-        if isinstance(dtype, T.DecimalType):
-            arrow_type = pa.decimal128(dtype.precision, dtype.scale)
-        else:
-            arrow_type = simple[type(dtype)]
-        fields.append(pa.field(field.name, arrow_type, nullable=field.nullable))
-    return pa.schema(fields)
-
-
 def write_table(frame, destination):
     destination.parent.mkdir(parents=True, exist_ok=True)
-    schema = arrow_schema(frame.schema)
-    count = 0
-    reasons = Counter()
-    with pq.ParquetWriter(destination, schema, compression="snappy") as writer:
-        for group in batched(frame.toLocalIterator(), 2048):
-            records = [row.asDict() for row in group]
-            writer.write_table(pa.Table.from_pylist(records, schema=schema))
-            count += len(records)
-            if "reason" in schema.names:
-                reasons.update(row["reason"] for row in records)
-    return count, dict(sorted(reasons.items()))
+    if os.name == "nt":
+        # Desktop Windows may lack Hadoop's native filesystem helpers.
+        schema = to_arrow_schema(frame.schema)
+        with pq.ParquetWriter(destination, schema, compression="snappy") as writer:
+            for group in batched(frame.toLocalIterator(), 2048):
+                rows = [row.asDict() for row in group]
+                writer.write_table(pa.Table.from_pylist(rows, schema=schema))
+    else:
+        # Keep the single-file contract used by the local API and batch manifests.
+        with TemporaryDirectory(dir=destination.parent) as temp:
+            dataset = Path(temp) / "dataset"
+            frame.coalesce(1).write.parquet(str(dataset))
+            part, = dataset.glob("part-*.parquet")
+            part.replace(destination)
+
+    parquet = pq.ParquetFile(destination)
+    try:
+        reasons = Counter()
+        if "reason" in parquet.schema_arrow.names:
+            for batch in parquet.iter_batches(columns=["reason"]):
+                reasons.update(batch.column(0).to_pylist())
+        return parquet.metadata.num_rows, dict(sorted(reasons.items()))
+    finally:
+        parquet.close()
 
 
 def build_outputs(spark, root):
@@ -104,7 +106,8 @@ def build_outputs(spark, root):
         "orders": count_csv(bronze / "orders.csv", ORDER_FIELDS),
         "items": count_csv(bronze / "order_items.csv", ITEM_FIELDS),
     }
-    load_evidence(bronze / "reports")
+    for report in (bronze / "reports").glob("*.md"):
+        sections(report)
     orders, items = classify_sales(spark, bronze)
     orders.persist()
     items.persist()
@@ -122,7 +125,7 @@ def build_outputs(spark, root):
         metrics = {}
         for name, frame in tables.items():
             count, reasons = write_table(frame, root / name)
-            metrics[name] = {"rows": count, "sha256": digest(root / name)}
+            metrics[name] = {"rows": count}
             if name.startswith("quality/"):
                 metrics[name]["reasons"] = reasons
         for entity, good, rejected in (
@@ -136,20 +139,6 @@ def build_outputs(spark, root):
         orders.unpersist()
 
 
-def existing_batch(final, batch_id, fingerprints):
-    manifest = json.loads((final / "manifest.json").read_text(encoding="utf-8"))
-    if (manifest["batch_id"] != batch_id or manifest["input_sha256"] != fingerprints
-            or set(manifest["tables"]) != TABLES):
-        raise ValueError(f"Inconsistent batch manifest in {final}")
-    for name, expected in fingerprints.items():
-        if digest(final / "bronze" / name) != expected:
-            raise ValueError(f"Damaged raw input in published batch: {name}")
-    for name in TABLES:
-        if digest(final / name) != manifest["tables"][name]["sha256"]:
-            raise ValueError(f"Damaged table in published batch: {name}")
-    return manifest
-
-
 def publish(spark, source, output):
     batches = Path(output).resolve() / "batches"
     batches.mkdir(parents=True, exist_ok=True)
@@ -161,7 +150,15 @@ def publish(spark, source, output):
         final = batches / batch_id
         reused = final.exists()
         if reused:
-            manifest = existing_batch(final, batch_id, fingerprints)
+            manifest_file = final / "manifest.json"
+            if not manifest_file.is_file():
+                raise ValueError(f"Incomplete published batch: {final}")
+            manifest = json.loads(manifest_file.read_text(encoding="utf-8"))
+            if (manifest.get("batch_id") != batch_id or manifest.get("input_sha256") != fingerprints
+                    or set(manifest.get("tables", {})) != TABLES
+                    or any(not (final / name).is_file() for name in TABLES)
+                    or any(not (final / "bronze" / name).is_file() for name in fingerprints)):
+                raise ValueError(f"Incomplete published batch: {final}")
         else:
             counts, tables = build_outputs(spark, staging)
             manifest = {
@@ -175,13 +172,7 @@ def publish(spark, source, output):
             (staging / "manifest.json").write_text(
                 json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
             )
-            try:
-                staging.rename(final)
-            except OSError as exc:
-                if exc.errno not in (errno.EEXIST, errno.ENOTEMPTY, errno.EACCES) or not final.is_dir():
-                    raise
-                manifest = existing_batch(final, batch_id, fingerprints)
-                reused = True
+            staging.rename(final)
     return {**manifest, "directory": str(final), "reused": reused}
 
 

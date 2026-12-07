@@ -1,18 +1,28 @@
-# Local assistant evaluation
+# Évaluation de l’assistant documentaire
 
-The local service retrieves up to four keyword-ranked sections. Thirteen reviewed question formulations use a verified quote directly. Other formulations can be sent to an explicitly selected Ollama model on loopback. The model selects a passage and a quotation; the API verifies the quotation before returning a link to the immutable source. The default configuration works offline without model weights.
+Le moteur classe les sections Markdown par mots partagés et propose au plus quatre extraits à Qwen2.5. Le modèle sélectionne une citation. Le programme contrôle son index, sa présence mot pour mot dans le passage et certaines contraintes de la question, dont les lieux et les nombres. Une citation insuffisante conduit à l’abstention. Une panne d’Ollama a son propre statut et interrompt l’évaluation.
 
-## Reproduce the model evaluation
+## Protocole reproductible
 
-Start a local Ollama server and install the model with `ollama pull qwen2.5:1.5b`. This downloads about 1 GB once. In PowerShell set `$env:NORTHSTAR_OLLAMA_MODEL = "qwen2.5:1.5b"` for the API or evaluator process. With the project environment activated, run:
+Démarrer Ollama et installer le modèle avec `ollama pull qwen2.5:1.5b`. Depuis la racine, dans l’environnement Python du projet, exécuter les trois commandes.
 
-```shell
-python -m scripts.evaluate_reports --model
-python -m scripts.evaluate_reports --model --holdout
+```bash
+python -m scripts.evaluate_reports
+python -m scripts.evaluate_reports --holdout
+python -m scripts.evaluate_reports --reports tests/fixtures/independent/reports --cases tests/fixtures/independent/questions.csv
 ```
 
-Each CSV fixes the expected section and a required phrase or specifies abstention. A correct answer must quote the source, match the expected section and contain the expected information. An abstention is correct only when the expected source is blank. The benchmark contains 12 supported and eight unsupported questions in each set. Its results describe these two synthetic reports.
+Chaque CSV fixe douze questions avec preuve et huit qui demandent une abstention. Pour valider une réponse, la section doit être celle attendue, l’extrait doit se trouver dans le document cité et contenir l’information attendue après normalisation des accents et de la casse. Le barème est utilisé uniquement par l’évaluateur. Les deux premiers jeux portent sur les mêmes rapports de Lille et des retours. Le troisième fournit deux autres documents, sur Nantes et Roubaix. Les soixante questions restent synthétiques.
 
-On the first development run, 15 of 20 decisions were correct. The model sometimes quoted Lille when asked about another location, a software package, a schedule or headcount. After adding scope checks, a separate set scored 19/20 on first use. The remaining error quoted a job title when asked for the employee's name. Personal identification requests now abstain outside reviewed evidence. Once used to improve a rule, a test set is a regression set. Future generalization needs new reports and independent questions.
+## Exécution de livraison du 7 décembre 2026
 
-The [recorded evaluation](evaluation_results.json) contains the final question-level outcomes and measured elapsed times. The model ran on a Linux CPU using four inference threads, 2,048 tokens of context and temperature zero. Exact text occurrence cannot guarantee that a passage answers every implication of a question. A conservative scope check may also reject a supported paraphrase.
+Ollama 0.6.8 sur CPU, Qwen2.5 1.5B Q4_K_M, quatre threads, température 0, contexte de 2 048 tokens. L’empreinte du modèle et la décision pour chaque question sont dans les [résultats détaillés](evaluation_results.json). Les exécutions Windows et Ubuntu de la PR conservent aussi leurs fichiers JSON en artéfacts GitHub Actions.
+
+| Jeu | Réponses citées correctes / questions avec preuve | Abstentions correctes / questions sans preuve | Décisions correctes |
+| --- | ---: | ---: | ---: |
+| Initial | 9/12 | 8/8 | 17/20 |
+| Deuxième jeu | 11/12 | 8/8 | 19/20 |
+| Deux autres documents | 12/12 | 8/8 | 20/20 |
+| **Total** | **32/36** | **24/24** | **56/60** |
+
+Quatre questions disposaient d’une preuve et ont reçu « Preuves insuffisantes. » Deux concernaient le second comptage, deux le rapprochement du dossier de retour avec la confirmation de remboursement. Les 32 réponses affirmatives satisfont le barème sur ces jeux. Ce résultat décrit ces documents et ces questions. Il laisse ouverte la qualité sur un autre corpus. 

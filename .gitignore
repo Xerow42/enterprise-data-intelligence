@@ -230,7 +230,6 @@ __marimo__/
 /frontend/dist/
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
-/cloud/emulator/node_modules/
 
 # Local environment overrides and provider credentials
 .env.*

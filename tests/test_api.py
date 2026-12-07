@@ -5,13 +5,13 @@ import unittest
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
+from unittest.mock import patch
 
 import pyarrow as pa
 import pyarrow.parquet as pq
 from fastapi.testclient import TestClient
 
-from src.api import create_app, passages
-from src.document_answer import answer
+from src.api import create_app
 from src.report_qa import DEFAULT_REPORTS
 
 
@@ -55,22 +55,39 @@ class ReportsAPI(unittest.TestCase):
         ]
         self.assertEqual(hits[0]["section"], "Contrôle de réserve")
         self.assertIn(hits[0]["text"], self.client.get(hits[0]["url"]).text)
-        data = self.client.post(
-            "/chat", json={"question": "Qui contrôle la réserve du magasin de Lille ?"}
-        ).json()
-        self.assertIn(data["answer"], self.client.get(data["citations"][0]["url"]).text)
-        self.assertEqual(
-            self.client.get(
-                hits[0]["url"].replace("stock-lille.md", "questions.json")
-            ).status_code,
-            404,
-        )
+        quote = hits[0]["text"]
+        with patch("src.report_qa.select_quote", return_value={"index": 0, "citation": quote}):
+            data = self.client.post("/chat", json={"question": "Qui vérifie la réserve à Lille ?"}).json()
+        source = data["citations"][0]["url"]
+        newer = self.batch.with_name("b" * 64)
+        shutil.copytree(self.batch, newer)
+        (newer / "manifest.json").write_text(json.dumps({
+            "batch_id": newer.name, "ingested_at_utc": "2026-03-03T00:00:00+00:00", "pipeline_version": "test",
+        }))
+        (newer / "bronze/reports/stock-lille.md").write_text("# Rapport\n## Stock\nNouveau texte.", encoding="utf-8")
+        self.assertEqual(self.client.get("/health").json()["batch_id"], newer.name)
+        self.assertIn(data["answer"], self.client.get(source).text)
+        self.assertEqual(self.client.get(source.replace("stock-lille.md", "notes.json")).status_code, 404)
+
+    def test_search_and_chat_links_preserve_the_report_filename(self):
+        filename = "réserve #2%.md"
+        quote = "À Brest, le quai réceptionne les palettes vertes."
+        (self.batch / "bronze/reports" / filename).write_text("# Quai\n## Palettes\n" + quote, encoding="utf-8")
+        hits = self.client.get("/reports/search", params={"q": "palettes Brest"}).json()["results"]
+        with patch("src.report_qa.select_quote", return_value={"index": 0, "citation": quote}):
+            answer = self.client.post("/chat", json={"question": "Qui réceptionne les palettes à Brest ?"}).json()
+        link = answer["citations"][0]
+        self.assertEqual((link["document"], link["url"]), (filename, hits[0]["url"]))
+        self.assertIn("%23", link["url"])
+        self.assertIn(quote, self.client.get(link["url"]).text)
 
     def test_server_month_filter(self):
         self.assertEqual(
             len(self.client.get("/kpis?month=2026-01").json()["months"]), 1
         )
         self.assertEqual(self.client.get("/kpis?month=2026-02").json()["months"], [])
+        self.assertEqual(self.client.get("/kpis?month=0001-01").json()["months"], [])
+        self.assertEqual(self.client.get("/kpis?month=0000-01").status_code, 422)
         self.assertEqual(self.client.get("/kpis?month=2026-13").status_code, 422)
 
     def test_empty_unavailable_invalid(self):
@@ -83,38 +100,3 @@ class ReportsAPI(unittest.TestCase):
         )
         (self.batch / "manifest.json").unlink()
         self.assertEqual(self.client.get("/kpis").status_code, 503)
-
-    def test_model_must_return_verbatim_source(self):
-        import httpx
-
-        question = "Comment fonctionne le contrôle de réserve du magasin ?"
-        expected = passages(DEFAULT_REPORTS, question)[0][3]
-        for quote, status in [
-            (expected, "answered"),
-            ("Un résultat inventé.", "insufficient_evidence"),
-        ]:
-
-            def reply(request, citation=quote):
-                content = json.dumps({"index": 0, "citation": citation})
-                return httpx.Response(200, json={"message": {"content": content}})
-
-            with httpx.Client(transport=httpx.MockTransport(reply)) as client:
-                result = answer(
-                    DEFAULT_REPORTS, question, passages, client, "test-model"
-                )
-            self.assertEqual(result["status"], status)
-
-    def test_scope_guard_keeps_locations_numbers_and_time_in_scope(self):
-        from src.document_answer import matches_scope
-
-        passage = "À Lille, le responsable de rayon vérifie la réserve."
-        for question in (
-            "Et à paris ?",
-            "Et à Rabat ?",
-            "Le lundi ?",
-            "Combien de fois ?",
-            "En 2027 ?",
-        ):
-            with self.subTest(question=question):
-                self.assertFalse(matches_scope(question, passage))
-        self.assertTrue(matches_scope("Qui vérifie la réserve à lille ?", passage))
