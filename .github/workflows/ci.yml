@@ -70,7 +70,7 @@ jobs:
           curl -fsSL --retry 3 "https://github.com/ollama/ollama/releases/download/v0.6.8/$archive" -o "$archive"
           echo "$checksum  $archive" | sha256sum --check
           if [[ "$RUNNER_OS" == Windows ]]; then
-            unzip -q "$archive" -d ollama-runtime -x '*cuda*' '*rocm*'
+            python -c "import sys, zipfile; z=zipfile.ZipFile(sys.argv[1]); z.extractall('ollama-runtime', members=[n for n in z.namelist() if 'cuda' not in n.lower() and 'rocm' not in n.lower()]); z.close()" "$archive"
             runner=$(find ollama-runtime -iname ollama.exe -print -quit)
           else
             tar -xzf "$archive" -C ollama-runtime --exclude='*cuda*' --exclude='*rocm*'

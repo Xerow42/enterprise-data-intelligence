@@ -1,13 +1,13 @@
 {
-  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.1.0/schema.json",
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "details",
   "position": {
-    "x": 20,
-    "y": 170,
-    "z": 4,
-    "width": 1240,
-    "height": 530,
-    "tabOrder": 4
+    "x": 20.425531914893615,
+    "y": 144.68085106382978,
+    "z": 3000,
+    "height": 558.29787234042556,
+    "width": 1259.5744680851064,
+    "tabOrder": 3000
   },
   "visual": {
     "visualType": "tableEx",
@@ -101,7 +101,47 @@
             }
           ]
         }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "Sales"
+                  }
+                },
+                "Property": "Average basket EUR"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
       }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "false"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Chiffre d''affaires bru'"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "isHidden": true
 }

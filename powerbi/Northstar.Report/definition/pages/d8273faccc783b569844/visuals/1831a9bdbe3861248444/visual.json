@@ -1,0 +1,94 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1831a9bdbe3861248444",
+  "position": {
+    "x": 24,
+    "y": 553,
+    "z": 9000,
+    "height": 147,
+    "width": 1232,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Le rapport actuel utilise un instantané intégré. Actualiser relit cet instantané.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#1E293B"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Pour intégrer un nouveau lot : publier le pipeline, exporter les sept tables BI, remplacer les sources dans Power Query et actualiser.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#1E293B"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              },
+              {
+                "textRuns": [
+                  {
+                    "value": "Vérifier ensuite que l’identifiant du batch et la date UTC correspondent au lot attendu.",
+                    "textStyle": {
+                      "fontSize": "15pt",
+                      "color": "#1E293B"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "left"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "visualContainerObjects": {
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#FFFFFF'"
+                    }
+                  }
+                }
+              }
+            },
+            "transparency": {
+              "expr": {
+                "Literal": {
+                  "Value": "0D"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,28 @@
+table Product
+	lineageTag: eff9ea06-912c-4344-ab49-3ce19a07592c
+
+	column product_id
+		dataType: string
+		lineageTag: 676b8f9c-c938-400a-a2c7-792c75143a80
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column product_name
+		dataType: string
+		lineageTag: 9fa6a2ad-d953-4c7e-907b-b4d3448f1c02
+		summarizeBy: none
+		sourceColumn: product_name
+
+	column category
+		dataType: string
+		lineageTag: c8b230cc-089e-4673-be0d-0229fefb9226
+		summarizeBy: none
+		sourceColumn: category
+
+	partition Product = m
+		mode: import
+		source =
+				#table(type table [product_id=text, product_name=text, category=text], {{"P01", "Desk lamp", "Home"},
+				{"P02", "Notebook", "Stationery"},
+				{"P03", "Pencil set", "Stationery"}})
+

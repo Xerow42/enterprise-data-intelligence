@@ -1,0 +1,41 @@
+table Returns
+	lineageTag: 50e84ad7-ae7b-48a0-9e7b-17623bc7b6fd
+
+	column return_id
+		dataType: string
+		lineageTag: fa7c9ddd-51cf-4122-b9cc-05ec12fc28be
+		summarizeBy: none
+		sourceColumn: return_id
+
+	column return_date
+		dataType: dateTime
+		lineageTag: d608646f-2e95-440d-a970-328708f00ae8
+		summarizeBy: none
+		sourceColumn: return_date
+
+	column product_id
+		dataType: string
+		lineageTag: 9bc90eed-e99b-4ae5-98b3-57d02066c5f6
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		lineageTag: 9af2adde-f794-4a68-9d2a-2ba5c2906a9d
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column returned_qty
+		dataType: double
+		lineageTag: 0ceb241f-7fb5-4223-9bcc-0e7b56b2f3f4
+		summarizeBy: sum
+		sourceColumn: returned_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Returns = m
+		mode: import
+		source = #table(type table [return_id=text, return_date=datetime, product_id=text, store_id=text, returned_qty=number], {{"R01", #datetime(2026,2,2,0,0,0), "P01", "S01", 1}})
+

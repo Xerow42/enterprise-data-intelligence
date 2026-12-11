@@ -1,0 +1,27 @@
+table Store
+	lineageTag: bc7881b7-9f17-4b81-afad-3e8703d55c99
+
+	column store_id
+		dataType: string
+		lineageTag: 0da8d2c0-42ea-41f9-b963-a637fa85b9f8
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column city
+		dataType: string
+		lineageTag: 3467ff86-ac94-4a0b-bf83-0820b9815348
+		summarizeBy: none
+		sourceColumn: city
+
+	column region
+		dataType: string
+		lineageTag: 9c4bdaac-c567-4137-a486-9110eab2786c
+		summarizeBy: none
+		sourceColumn: region
+
+	partition Store = m
+		mode: import
+		source =
+				#table(type table [store_id=text, city=text, region=text], {{"S01", "Lille", "Hauts-de-France"},
+				{"S02", "Lyon", "Auvergne-Rhône-Alpes"}})
+

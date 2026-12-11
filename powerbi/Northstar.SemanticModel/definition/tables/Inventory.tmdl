@@ -1,0 +1,38 @@
+table Inventory
+	lineageTag: 3ce3c756-0de5-4504-8032-1a1c995411cd
+
+	column date
+		dataType: dateTime
+		lineageTag: aad46b58-ed0d-42a9-960b-1a6406c28102
+		summarizeBy: none
+		sourceColumn: date
+
+	column product_id
+		dataType: string
+		lineageTag: c24b4400-020a-4df7-a3e7-4d25630618f7
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		lineageTag: aeb4c221-e6b9-45ae-a85a-f561c8634fb3
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column available_qty
+		dataType: double
+		lineageTag: 98fede9b-514e-4ac7-abe4-5f6f9ba6490a
+		summarizeBy: sum
+		sourceColumn: available_qty
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Inventory = m
+		mode: import
+		source =
+				#table(type table [date=datetime, product_id=text, store_id=text, available_qty=number], {{#datetime(2026,1,31,0,0,0), "P01", "S01", 3},
+				{#datetime(2026,1,31,0,0,0), "P02", "S01", 0},
+				{#datetime(2026,2,1,0,0,0), "P03", "S02", 7}})
+

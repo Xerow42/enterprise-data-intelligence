@@ -1,6 +1,7 @@
 import csv
 import hashlib
 import json
+import re
 import shutil
 import tempfile
 import unittest
@@ -61,37 +62,125 @@ class RetailDelivery(unittest.TestCase):
 
     def test_project_model_and_visual_bindings(self):
         root = Path(__file__).resolve().parents[1] / "powerbi"
-        project = json.loads((root / "Northstar.pbip").read_text(encoding="utf-8"))
+        def read_json(path):
+            return json.loads(path.read_text(encoding="utf-8-sig"))
+
+        project = read_json(root / "Northstar.pbip")
         dest = root / project["artifacts"][0]["report"]["path"]
-        link = json.loads((dest / "definition.pbir").read_text(encoding="utf-8"))
+        link = read_json(dest / "definition.pbir")
         semantic = dest / link["datasetReference"]["byPath"]["path"]
-        model = json.loads((semantic / "model.bim").read_text(encoding="utf-8"))["model"]
-        names = {
-            t["name"]: {c["name"] for c in t["columns"] + t.get("measures", [])}
-            for t in model["tables"]
-        }
-        self.assertEqual(len(model["relationships"]), 9)
-        pages = {json.loads(p.read_text(encoding="utf-8"))["displayName"] for p in dest.rglob("page.json")}
-        self.assertEqual(pages, {"Executive Overview", "Regional and Product Performance",
-                                 "Inventory and Returns", "Data Quality and Freshness"})
-        self.assertEqual(sum(len(t.get("measures", [])) for t in model["tables"]), 10)
-        self.assertEqual(set(names), set(COLUMNS))
-        pairs = set()
-        for rel in model["relationships"]:
-            self.assertIn(rel["fromColumn"], names[rel["fromTable"]])
-            self.assertIn(rel["toColumn"], names[rel["toTable"]])
-            pairs.add((rel["fromTable"], rel["toTable"]))
-        self.assertEqual(pairs, {(f, d) for f in ("Sales", "Returns", "Inventory")
-                                  for d in ("Product", "Store", "Calendar")})
-        for visual in dest.rglob("visual.json"):
-            state = json.loads(visual.read_text(encoding="utf-8"))["visual"]["query"][
-                "queryState"
-            ]
-            for proj in (p for role in state.values() for p in role["projections"]):
-                ref = next(iter(proj["field"].values()))
-                self.assertIn(
-                    ref["Property"], names[ref["Expression"]["SourceRef"]["Entity"]]
-                )
+        columns, measures, hierarchies, variations = {}, {}, {}, {}
+        auxiliary = set()
+        relations = []
+        definition = semantic / "definition"
+        if (definition / "model.tmdl").is_file():
+            # Read the declaration subset used by this project's TMDL model.
+            # Quoted names may contain spaces; declarations are tab-indented.
+            identifier = r"(?:'(?:(?:'')|[^'])*'|[^\s=]+)"
+            def unquote(name):
+                return name[1:-1].replace("''", "'") if name.startswith("'") else name
+
+            def declarations(text, kind, indent):
+                return [unquote(m.group(1)) for m in re.finditer(
+                    rf"(?m)^{indent}{kind} ({identifier})(?=\s|$)", text)]
+
+            for path in (definition / "tables").glob("*.tmdl"):
+                text = path.read_text(encoding="utf-8-sig")
+                table, = declarations(text, "table", "")
+                self.assertNotIn(table, columns)
+                columns[table] = set(declarations(text, "column", "\t"))
+                measures[table] = set(declarations(text, "measure", "\t"))
+                for block in re.split(r"(?m)^\thierarchy ", text)[1:]:
+                    hierarchy = unquote(re.match(identifier, block).group())
+                    levels = block.split("\n\tpartition ", 1)[0]
+                    hierarchies[table, hierarchy] = set(declarations(levels, "level", "\t\t"))
+                for block in re.split(r"(?m)^\tcolumn ", text)[1:]:
+                    column = unquote(re.match(identifier, block).group())
+                    for variation in re.split(r"(?m)^\t\tvariation ", block)[1:]:
+                        name = unquote(re.match(identifier, variation).group())
+                        target = re.search(r"(?m)^\t\t\tdefaultHierarchy: (.+)$", variation)
+                        self.assertIsNotNone(target)
+                        target_table, target_hierarchy = target.group(1).split(".", 1)
+                        variations[table, column, name] = (unquote(target_table), unquote(target_hierarchy))
+                if (table.startswith(("LocalDateTable_", "DateTableTemplate_"))
+                        and re.search(r"(?m)^\tisHidden$", text)
+                        and re.search(r"(?m)^\tannotation __PBI_(?:LocalDateTable|TemplateDateTable) = true$", text)):
+                    auxiliary.add(table)
+            refs = declarations((definition / "model.tmdl").read_text(encoding="utf-8-sig"), "ref table", "")
+            self.assertEqual(set(refs), set(columns))
+            text = (definition / "relationships.tmdl").read_text(encoding="utf-8-sig")
+            for block in re.split(r"(?m)^relationship ", text)[1:]:
+                endpoints = []
+                for key in ("fromColumn", "toColumn"):
+                    value = re.search(rf"(?m)^\t{key}: (.+)$", block)
+                    self.assertIsNotNone(value)
+                    table, column = value.group(1).split(".", 1)
+                    endpoints.append((unquote(table), unquote(column)))
+                relations.append(tuple(endpoints))
+        else:
+            model = read_json(semantic / "model.bim")["model"]
+            for table in model["tables"]:
+                name = table["name"]
+                columns[name] = {c["name"] for c in table["columns"]}
+                measures[name] = {m["name"] for m in table.get("measures", [])}
+            relations = [((r["fromTable"], r["fromColumn"]),
+                          (r["toTable"], r["toColumn"])) for r in model["relationships"]]
+
+        self.assertEqual(set(columns) - auxiliary, set(COLUMNS))
+        self.assertEqual(sum(map(len, measures.values())), 10)
+        self.assertEqual(measures["Sales"], {
+            "Net sales EUR", "Gross sales EUR", "Discounts EUR", "Orders", "Units sold",
+            "Average basket EUR", "Returned units", "Return rate", "Stockout rate", "Rejected rows",
+        })
+        expected = set()
+        for fact, date_column in (("Sales", "order_date"), ("Returns", "return_date"),
+                                  ("Inventory", "date")):
+            expected.update({((fact, date_column), ("Calendar", "date")),
+                             ((fact, "product_id"), ("Product", "product_id")),
+                             ((fact, "store_id"), ("Store", "store_id"))})
+        business = []
+        for source, target in relations:
+            self.assertIn(source[1], columns[source[0]])
+            self.assertIn(target[1], columns[target[0]])
+            if source[0] not in auxiliary and target[0] not in auxiliary:
+                business.append((source, target))
+            else:
+                self.assertIn(target[0], auxiliary)
+                self.assertEqual(source, ("Calendar", "date"))
+                self.assertEqual(target[1], "Date")
+        self.assertEqual(len(business), 9)
+        self.assertEqual(set(business), expected)
+        pages = [read_json(p)["displayName"] for p in dest.rglob("page.json")]
+        self.assertCountEqual(pages, ["Executive Overview", "Regional and Product Performance",
+                                      "Inventory and Returns", "Data Quality and Freshness"])
+        visuals = list(dest.rglob("visual.json"))
+        self.assertTrue(visuals)
+        for path in visuals:
+            visual = read_json(path)["visual"]
+            if visual["visualType"] == "textbox":
+                continue
+            state = visual["query"]["queryState"]
+            projections = [p for role in state.values() for p in role["projections"]]
+            self.assertTrue(projections, str(path))
+            for proj in projections:
+                kind, ref = next(iter(proj["field"].items()))
+                if kind in ("Column", "Measure"):
+                    entity = ref["Expression"]["SourceRef"]["Entity"]
+                    self.assertIn(ref["Property"], (columns if kind == "Column" else measures)[entity], str(path))
+                elif kind == "HierarchyLevel":
+                    hierarchy = ref["Expression"]["Hierarchy"]
+                    expr = hierarchy["Expression"]
+                    if "PropertyVariationSource" in expr:
+                        variation = expr["PropertyVariationSource"]
+                        entity = variation["Expression"]["SourceRef"]["Entity"]
+                        self.assertIn(variation["Property"], columns[entity])
+                        table, name = variations[entity, variation["Property"], variation["Name"]]
+                        self.assertEqual(name, hierarchy["Hierarchy"])
+                    else:
+                        table, name = expr["SourceRef"]["Entity"], hierarchy["Hierarchy"]
+                    self.assertIn(ref["Level"], hierarchies[table, name], str(path))
+                else:
+                    self.fail(f"Unsupported visual binding {kind}: {path}")
 
     def test_returns_match_the_sale_and_inventory_uses_observations(self):
         data = tables(self.batch)
