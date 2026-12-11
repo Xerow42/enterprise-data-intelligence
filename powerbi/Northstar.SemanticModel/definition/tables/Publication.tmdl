@@ -1,0 +1,29 @@
+table Publication
+	lineageTag: 5e999a8d-4c26-446c-b14e-6d7a4a61948e
+
+	column batch
+		dataType: string
+		lineageTag: c16a8719-75ff-44ba-9cab-e1780eb9d058
+		summarizeBy: none
+		sourceColumn: batch
+
+	column published
+		dataType: string
+		lineageTag: aaa7ffa9-4605-4d31-92bd-00aa0ab987bc
+		summarizeBy: none
+		sourceColumn: published
+
+	column rejected
+		dataType: double
+		lineageTag: b0b578d1-d2cd-4b51-85f0-51cb0fc921c2
+		summarizeBy: sum
+		sourceColumn: rejected
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Publication = m
+		mode: import
+		source = #table(type table [batch=text, published=text, rejected=number], {{"88ed9446a84191ded44f8eefff27e419095bc5b217fc03819fb6582250b51ea7", "2026-12-06T23:58:21.504878+00:00", 0}})
+

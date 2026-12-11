@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "northstar_linkedin.pbib"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "d20be974-88e7-4547-b4b0-8cccad5fcc37"
+  }
+}

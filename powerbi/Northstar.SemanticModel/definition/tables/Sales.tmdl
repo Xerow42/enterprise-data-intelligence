@@ -1,0 +1,114 @@
+table Sales
+	lineageTag: 57ebb8dd-5915-48c5-aff2-eaf9d41a775c
+
+	measure 'Net sales EUR' = SUM(Sales[sales_before_refunds_eur])
+		formatString: € #,0.00
+		lineageTag: 21f0e809-0217-489c-b58c-77e136206e5f
+
+	measure 'Gross sales EUR' = SUM(Sales[gross_sales_eur])
+		formatString: € #,0.00
+		lineageTag: 0585888a-fb64-4de5-8c12-00225cb7f6ae
+
+	measure 'Discounts EUR' = SUM(Sales[line_discount_eur])
+		formatString: € #,0.00
+		lineageTag: 479cb9d8-120f-4b35-a79e-f3402ae41a4a
+
+	measure Orders = DISTINCTCOUNT(Sales[order_id])
+		formatString: #,0
+		lineageTag: 45e1d172-e7dc-4fc4-b8e9-baeca542a5f9
+
+	measure 'Units sold' = SUM(Sales[quantity])
+		formatString: #,0
+		lineageTag: b40fc7d4-e3fc-4307-a433-84d015c767b9
+
+	measure 'Average basket EUR' = DIVIDE([Net sales EUR], [Orders])
+		formatString: € #,0.00
+		lineageTag: f471cc7d-3759-4bd9-ab61-0e4e9d937e6b
+
+	measure 'Returned units' = IF(COUNTROWS(Sales) > 0 || COUNTROWS(Returns) > 0, COALESCE(SUM(Returns[returned_qty]), 0), BLANK())
+		formatString: #,0
+		lineageTag: 32eb486f-402e-4919-8ce4-7610da96ebba
+
+	measure 'Return rate' = DIVIDE(COALESCE([Returned units], 0), [Units sold])
+		formatString: 0.0%
+		lineageTag: 71f6f7db-5443-42a6-90c1-067a4b0644be
+
+	measure 'Stockout rate' = DIVIDE(COALESCE(COUNTROWS(FILTER(Inventory, Inventory[available_qty] = 0)), 0), COUNTROWS(Inventory))
+		formatString: 0.0%
+		lineageTag: a901fd53-af5d-4667-a07c-57b28d0d87f7
+
+	measure 'Rejected rows' = SUM(Publication[rejected])
+		formatString: #,0
+		lineageTag: 9b023689-d1b1-43cf-a85e-066bc51a0a3a
+
+	column order_id
+		dataType: string
+		lineageTag: 110798fe-a822-441b-95cf-0ebaaca4bafe
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_date
+		dataType: dateTime
+		lineageTag: a266cac9-6ba8-43a5-bf5d-f887b2327745
+		summarizeBy: none
+		sourceColumn: order_date
+
+	column product_id
+		dataType: string
+		lineageTag: cce03eb5-60b3-4a85-bf3c-289594d52316
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column store_id
+		dataType: string
+		lineageTag: d6ba12c0-4ba4-41ca-8917-777a7c8f9d67
+		summarizeBy: none
+		sourceColumn: store_id
+
+	column quantity
+		dataType: double
+		lineageTag: 5290c72a-36fe-40b7-8272-7d09587c47e1
+		summarizeBy: sum
+		sourceColumn: quantity
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gross_sales_eur
+		dataType: double
+		lineageTag: f8e74c78-584e-4b96-9394-0d043c03e80b
+		summarizeBy: sum
+		sourceColumn: gross_sales_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column line_discount_eur
+		dataType: double
+		lineageTag: 2b5154ce-adc5-4fba-97f3-7b60d365d8b1
+		summarizeBy: sum
+		sourceColumn: line_discount_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column sales_before_refunds_eur
+		dataType: double
+		lineageTag: b2121526-4810-44cb-bc38-b8dc267c4526
+		summarizeBy: sum
+		sourceColumn: sales_before_refunds_eur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales = m
+		mode: import
+		source =
+				#table(type table [order_id=text, order_date=datetime, product_id=text, store_id=text, quantity=number, gross_sales_eur=number, line_discount_eur=number, sales_before_refunds_eur=number], {{"ORD-001", #datetime(2026,1,31,0,0,0), "P02", "S01", 1, 15.00, 0.00, 15.00},
+				{"ORD-001", #datetime(2026,1,31,0,0,0), "P01", "S01", 2, 40.00, 5.00, 35.00},
+				{"ORD-002", #datetime(2026,2,1,0,0,0), "P03", "S02", 3, 30.00, 0.00, 30.00}})
+

@@ -1,0 +1,41 @@
+relationship Sales_Calendar
+	fromColumn: Sales.order_date
+	toColumn: Calendar.date
+
+relationship Sales_Store
+	fromColumn: Sales.store_id
+	toColumn: Store.store_id
+
+relationship Sales_Product
+	fromColumn: Sales.product_id
+	toColumn: Product.product_id
+
+relationship Returns_Calendar
+	fromColumn: Returns.return_date
+	toColumn: Calendar.date
+
+relationship Returns_Store
+	fromColumn: Returns.store_id
+	toColumn: Store.store_id
+
+relationship Returns_Product
+	fromColumn: Returns.product_id
+	toColumn: Product.product_id
+
+relationship Inventory_Calendar
+	fromColumn: Inventory.date
+	toColumn: Calendar.date
+
+relationship Inventory_Store
+	fromColumn: Inventory.store_id
+	toColumn: Store.store_id
+
+relationship Inventory_Product
+	fromColumn: Inventory.product_id
+	toColumn: Product.product_id
+
+relationship b4dd855d-5179-4bf1-ab30-9af280c49991
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Calendar.date
+	toColumn: LocalDateTable_59fd85f1-6ab7-4f67-b02d-f43f54be373f.Date
+

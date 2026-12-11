@@ -1,0 +1,38 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "c6567ff13e319aedb34a",
+  "position": {
+    "x": 30,
+    "y": 80,
+    "z": 5000,
+    "height": 35,
+    "width": 1220,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Traçabilité du lot • Métadonnées de publication • Données de démonstration",
+                    "textStyle": {
+                      "fontSize": "14pt",
+                      "color": "#475569",
+                      "fontStyle": "italic"
+                    }
+                  }
+                ],
+                "horizontalTextAlignment": "center"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,21 @@
+table Calendar
+	lineageTag: df46e9e5-1bfd-4ccc-9bc4-c3f6d5b271d5
+
+	column date
+		dataType: dateTime
+		lineageTag: d47dfbf1-3999-4223-a89e-b4396efb36c8
+		summarizeBy: none
+		sourceColumn: date
+
+		variation Variation
+			isDefault
+			relationship: b4dd855d-5179-4bf1-ab30-9af280c49991
+			defaultHierarchy: LocalDateTable_59fd85f1-6ab7-4f67-b02d-f43f54be373f.'Date Hierarchy'
+
+	partition Calendar = m
+		mode: import
+		source =
+				#table(type table [date=datetime], {{#datetime(2026,1,31,0,0,0)},
+				{#datetime(2026,2,1,0,0,0)},
+				{#datetime(2026,2,2,0,0,0)}})
+
